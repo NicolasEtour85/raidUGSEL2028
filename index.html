@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID RÉGIONAL 2028 - Les Sables d'Olonne</title>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        raid: {
+                            navy: '#131b4d',
+                            'navy-light': '#1f2b6e',
+                            cyan: '#00a8c6',
+                            gold: '#f6b800',
+                            orange: '#e84e1b',
+                            bg: '#f4f7fa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styles complémentaires légers pour l'expérience utilisateur */
+        body {
+            background-color: #f4f7fa;
+            color: #131b4d;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            background-color: #f6b800;
+            color: #131b4d;
+            box-shadow: 0 2px 6px rgba(246, 184, 0, 0.4);
+        }
+        .tab-inactive {
+            color: #e2e8f0;
+        }
+        .tab-inactive:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+        /* Animation douce pour les notifications Toast */
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInUp 0.25s ease-out forwards;
+        }
+        /* Animation de rotation pour l'icône de synchro */
+        .spin-slow {
+            animation: spin 1.2s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        /* Barre de défilement discrète */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== EN-TÊTE PRINCIPAL ==================== -->
+    <header class="bg-raid-navy text-white shadow-lg sticky top-0 z-40 border-b-4 border-raid-cyan">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Logo officiel + Titre -->
+                <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white p-1.5 shadow-md ring-2 ring-white flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        <img
+                            src="https://drive.google.com/thumbnail?id=1dwvDtWDFeqAoke-7T4MSR9AMZL1hTxHY&sz=w300"
+                            alt="Logo Raid Régional 2028"
+                            class="w-full h-full object-contain bg-white"
+                            referrerpolicy="no-referrer"
+                            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://lh3.googleusercontent.com/d/1dwvDtWDFeqAoke-7T4MSR9AMZL1hTxHY=w300';}else{this.onerror=null;this.src='https://placehold.co/120x120/ffffff/131b4d?text=RAID+2028';}"
+                        >
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none flex items-center gap-2">
+                            RAID RÉGIONAL <span class="text-raid-gold">2028</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm font-medium text-raid-cyan tracking-wide mt-0.5">
+                            Les Sables d'Olonne • Suivi en direct
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Statut de synchronisation unique & cliquable (vert / orange / rouge) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-queue-badge" onclick="processSyncQueue()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-raid-orange text-white hover:bg-orange-600 transition shadow" title="Cliquer pour renvoyer les actions en attente">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                        <span id="queue-count">0</span> en attente
+                    </button>
+                    <button id="sync-status-btn" onclick="forceManualSync()" title="Cliquer pour forcer la synchronisation" class="px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm border border-white/40 transition active:scale-95 text-[11px] font-bold text-white whitespace-nowrap bg-amber-500">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-white flex-shrink-0"></span>
+                        <span id="sync-status-text">En cours de synchro</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation 3 Onglets -->
+            <nav class="flex gap-1.5 mt-3 overflow-x-auto pb-0.5">
+                <button data-tab="public" onclick="switchTab('public')" class="tab-btn tab-active flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    Espace Public
+                </button>
+                <button data-tab="juge" onclick="switchTab('juge')" class="tab-btn tab-inactive flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Espace Juge
+                </button>
+                <button data-tab="admin" onclick="switchTab('admin')" class="tab-btn tab-inactive flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Administration
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================== -->
+        <!-- ONGLET 1 : ESPACE PUBLIC                                   -->
+        <!-- ========================================================== -->
+        <section id="view-public" class="space-y-4">
+            <!-- Barre de filtres, recherche et tri (directement en haut pour une lisibilité maximale) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+                <div class="flex flex-col lg:flex-row gap-3 justify-between">
+                    <!-- Filtres par catégorie -->
+                    <div class="flex flex-wrap gap-2" id="public-cat-filters">
+                        <button onclick="setPublicCategory('Toutes')" data-cat="Toutes" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-raid-navy text-white shadow-sm transition">Toutes</button>
+                        <button onclick="setPublicCategory('Benjamins')" data-cat="Benjamins" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Benjamins</button>
+                        <button onclick="setPublicCategory('Minimes')" data-cat="Minimes" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Minimes</button>
+                        <button onclick="setPublicCategory('Lycées')" data-cat="Lycées" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lycées</button>
+                    </div>
+
+                    <!-- Recherche et Tri -->
+                    <div class="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-xl">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input id="public-search" type="text" oninput="renderPublicTeams()" placeholder="N° d'équipe, élève, établissement, ville..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan focus:border-raid-cyan">
+                        </div>
+                        <select id="public-sort" onchange="renderPublicTeams()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                            <option value="numero">Trier par : N° d'équipe</option>
+                            <option value="nom">Trier par : Nom d'élève (A-Z)</option>
+                            <option value="etablissement">Trier par : Établissement</option>
+                            <option value="categorie">Trier par : Catégorie</option>
+                            <option value="epreuves_desc">Trier par : Épreuves validées (desc.)</option>
+                            <option value="epreuves_asc">Trier par : Épreuves validées (asc.)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille des équipes (Espace Public) -->
+            <div id="public-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                <!-- Injecté dynamiquement par JS -->
+            </div>
+
+            <!-- Message vide -->
+            <div id="public-empty-state" class="hidden bg-white rounded-2xl p-10 text-center shadow-sm border border-slate-100">
+                <p class="text-slate-500 font-medium">Aucune équipe ne correspond à votre recherche.</p>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- ONGLET 2 : ESPACE JUGE                                     -->
+        <!-- ========================================================== -->
+        <section id="view-juge" class="hidden space-y-5">
+            <!-- Panneau de contrôle du juge -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border-l-4 border-raid-orange space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-raid-navy flex items-center gap-2">
+                            Interface de validation Juge
+                        </h2>
+                        <p class="text-xs text-slate-500">Sélectionnez votre épreuve puis cliquez sur le bouton vert/orange face à l'équipe pour enregistrer l'heure exacte.</p>
+                    </div>
+                    <div id="live-clock" class="text-lg sm:text-xl font-mono font-extrabold text-raid-navy bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200 self-start md:self-auto">
+                        00:00:00
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <!-- Sélection épreuve -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">1. Épreuve à juger</label>
+                        <select id="judge-epreuve-select" onchange="renderJudgeTeams()" class="w-full px-3 py-3 rounded-xl border-2 border-raid-navy/20 font-bold text-raid-navy bg-slate-50 focus:outline-none focus:border-raid-cyan text-base">
+                            <!-- Rempli dynamiquement -->
+                        </select>
+                    </div>
+                    <!-- Sélection catégorie -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">2. Catégorie</label>
+                        <select id="judge-cat-select" onchange="renderJudgeTeams()" class="w-full px-3 py-3 rounded-xl border-2 border-raid-navy/20 font-bold text-raid-navy bg-slate-50 focus:outline-none focus:border-raid-cyan text-base">
+                            <option value="Toutes">Toutes les catégories</option>
+                            <option value="Benjamins">Benjamins</option>
+                            <option value="Minimes">Minimes</option>
+                            <option value="Lycées">Lycées</option>
+                        </select>
+                    </div>
+                    <!-- Recherche rapide -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">3. Recherche rapide</label>
+                        <div class="relative">
+                            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input id="judge-search" type="text" oninput="renderJudgeTeams()" placeholder="N° d'équipe, élève, collège, ville..." class="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-raid-navy/20 font-medium text-base focus:outline-none focus:border-raid-cyan">
+                            <button onclick="document.getElementById('judge-search').value=''; renderJudgeTeams();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste/Grille tactile des équipes pour le juge -->
+            <div id="judge-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Injecté dynamiquement -->
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- ONGLET 3 : ESPACE ADMINISTRATION                           -->
+        <!-- ========================================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- 1. Configuration Google Sheets -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-raid-cyan/15 text-raid-cyan flex items-center justify-center font-bold">1</span>
+                    <h3 class="text-lg font-bold text-raid-navy">Connexion Google Sheets (Apps Script)</h3>
+                </div>
+                <p class="text-sm text-slate-600">Collez ici l'URL de déploiement de votre application web Google Apps Script (se terminant par <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">/exec</code>). Laissez vide pour rester en Mode Démo local.</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="admin-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <button onclick="saveApiUrl()" class="px-5 py-2.5 rounded-xl bg-raid-navy hover:bg-raid-navy-light text-white text-sm font-bold transition shadow-sm whitespace-nowrap">
+                        Enregistrer l'URL
+                    </button>
+                    <button onclick="syncFromServer(true)" class="px-5 py-2.5 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-sm font-bold transition shadow-sm whitespace-nowrap">
+                        Tester / Synchroniser
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button onclick="downloadCsvTemplate()" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-raid-navy transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Télécharger un modèle CSV
+                    </button>
+                    <button onclick="resetDemoData()" class="text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 transition">
+                        Réinitialiser les données de démo
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Gestion dynamique des épreuves -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-raid-gold/25 text-raid-navy flex items-center justify-center font-bold">2</span>
+                        <h3 class="text-lg font-bold text-raid-navy">Configuration des Épreuves (<span id="admin-epreuves-count">0</span>)</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="removeLastAdminEpreuve()" title="Supprimer la dernière épreuve" class="w-10 h-10 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xl font-black transition shadow-sm flex items-center justify-center active:scale-95">
+                            −
+                        </button>
+                        <button onclick="addAdminEpreuve()" title="Ajouter une épreuve" class="w-10 h-10 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-xl font-black transition shadow-sm flex items-center justify-center active:scale-95">
+                            +
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-epreuves-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Champs générés dynamiquement -->
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="saveEpreuvesFromAdmin()" class="px-6 py-2.5 rounded-xl bg-raid-gold hover:bg-amber-400 text-raid-navy text-sm font-extrabold transition shadow-sm">
+                        Enregistrer les épreuves
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Import CSV des équipes -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-raid-orange/15 text-raid-orange flex items-center justify-center font-bold">3</span>
+                    <h3 class="text-lg font-bold text-raid-navy">Import CSV des équipes</h3>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 space-y-1">
+                    <p class="font-bold text-raid-navy">Format attendu — 10 colonnes (séparateur <code class="bg-white px-1 rounded border">;</code> ou <code class="bg-white px-1 rounded border">,</code>, encodage UTF-8) :</p>
+                    <p class="font-mono text-[11px] sm:text-xs">1: Numéro d'équipe | 2: Élève 1 | 3: Sexe 1 (F/G) | 4: Élève 2 | 5: Sexe 2 | 6: Élève 3 | 7: Sexe 3 | 8: Catégorie | 9: Établissement | 10: Ville</p>
+                </div>
+
+                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-raid-cyan/50 rounded-2xl cursor-pointer bg-cyan-50/30 hover:bg-cyan-50 transition">
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                        <svg class="w-8 h-8 mb-2 text-raid-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                        <p class="text-sm text-slate-600 font-semibold">Cliquez pour choisir un fichier <span class="text-raid-cyan">.csv</span></p>
+                    </div>
+                    <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)">
+                </label>
+
+                <!-- Zone d'aperçu avant import -->
+                <div id="csv-preview-container" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-bold text-raid-navy"><span id="csv-preview-count">0</span> équipe(s) prête(s) à être importée(s)</p>
+                        <div class="flex gap-2">
+                            <button onclick="cancelCsvImport()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700">Annuler</button>
+                            <button onclick="confirmCsvImport()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow">Confirmer l'import</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto max-h-64 rounded-xl border border-slate-200">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-raid-navy text-white sticky top-0">
+                                <tr>
+                                    <th class="p-2">N°</th>
+                                    <th class="p-2">Élève 1</th>
+                                    <th class="p-2">Élève 2</th>
+                                    <th class="p-2">Élève 3</th>
+                                    <th class="p-2">Catégorie</th>
+                                    <th class="p-2">Établissement</th>
+                                    <th class="p-2">Ville</th>
+                                </tr>
+                            </thead>
+                            <tbody id="csv-preview-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Gestion & modification des équipes existantes -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">4</span>
+                        <h3 class="text-lg font-bold text-raid-navy">Gestion des équipes (<span id="admin-teams-count">0</span>)</h3>
+                    </div>
+                    <button onclick="openEditTeamModal(null)" class="px-4 py-1.5 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-sm font-bold transition shadow-sm">
+                        + Ajouter une équipe
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="admin-teams-search" type="text" oninput="renderAdminTeamsList()" placeholder="Rechercher (N°, élève, ville...)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <select id="admin-teams-filter-cat" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                        <option value="Toutes">Toutes les catégories</option>
+                        <option value="Benjamins">Benjamins</option>
+                        <option value="Minimes">Minimes</option>
+                        <option value="Lycées">Lycées</option>
+                    </select>
+                    <select id="admin-teams-filter-etab" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                        <option value="Tous">Tous les établissements</option>
+                    </select>
+                </div>
+                <div id="admin-teams-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[32rem] overflow-y-auto pr-1">
+                    <!-- Injecté dynamiquement -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALE ÉDITION / CRÉATION ÉQUIPE ==================== -->
+    <div id="team-edit-modal" class="hidden fixed inset-0 z-50 bg-raid-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="team-modal-title" class="text-lg font-extrabold text-raid-navy">Modifier l'équipe</h3>
+                <button onclick="closeEditTeamModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xl leading-none flex items-center justify-center">&times;</button>
+            </div>
+            <input type="hidden" id="edit-team-id">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Numéro d'équipe</label>
+                    <input id="edit-team-numero" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Catégorie</label>
+                    <select id="edit-team-categorie" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                        <option value="Benjamins">Benjamins</option>
+                        <option value="Minimes">Minimes</option>
+                        <option value="Lycées">Lycées</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Élève 1 (Nom Prénom)</label>
+                        <input id="edit-team-eleve1" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sexe</label>
+                        <select id="edit-team-sexe1" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                            <option value="G">Garçon (Bleu)</option>
+                            <option value="F">Fille (Rose)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Élève 2 (Nom Prénom)</label>
+                        <input id="edit-team-eleve2" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sexe</label>
+                        <select id="edit-team-sexe2" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                            <option value="G">Garçon (Bleu)</option>
+                            <option value="F">Fille (Rose)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Élève 3 (Nom Prénom)</label>
+                        <input id="edit-team-eleve3" type="text" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sexe</label>
+                        <select id="edit-team-sexe3" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                            <option value="G">Garçon (Bleu)</option>
+                            <option value="F">Fille (Rose)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Établissement</label>
+                    <input id="edit-team-etablissement" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ville</label>
+                    <input id="edit-team-ville" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-100">
+                <button id="btn-delete-team-modal" onclick="deleteTeamFromModal()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold transition">
+                    Supprimer
+                </button>
+                <div class="flex gap-2 ml-auto">
+                    <button onclick="closeEditTeamModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+                        Annuler
+                    </button>
+                    <button onclick="saveTeamFromModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+                        Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE MOT DE PASSE (JUGE / ADMIN) ==================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-raid-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="auth-modal-title" class="text-lg font-extrabold text-raid-navy">Accès protégé</h3>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xl leading-none flex items-center justify-center">&times;</button>
+            </div>
+            <p id="auth-modal-desc" class="text-sm text-slate-600">Veuillez saisir le mot de passe pour accéder à cet espace.</p>
+            <div>
+                <input id="auth-password-input" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') submitAuthPassword()" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold text-raid-navy focus:outline-none focus:border-raid-cyan">
+                <p id="auth-error-msg" class="hidden text-xs font-bold text-red-600 mt-1.5">Mot de passe incorrect.</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeAuthModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Annuler</button>
+                <button onclick="submitAuthPassword()" class="px-5 py-2 rounded-xl bg-raid-navy hover:bg-raid-navy-light text-white text-sm font-bold transition shadow-sm">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PIED DE PAGE ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        <span class="font-bold text-raid-navy">RAID RÉGIONAL 2028</span> — Les Sables d'Olonne • Application prête pour GitHub Pages
+    </footer>
+
+    <!-- ==================== CONTENEUR TOAST ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+    <script>
+        // --- CLÉS LOCALSTORAGE ---
+        const LS_API_URL = 'raid2028_api_url';
+        const LS_DATA = 'raid2028_local_data';
+        const LS_QUEUE = 'raid2028_sync_queue';
+        const JUGE_PASSWORD = 'RAID2028';
+        const ADMIN_PASSWORD = 'EPS2028';
+        // Collez ici votre URL Google Apps Script (/exec) dès que vous l'aurez
+        const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyPP4D4tvFFvfJ6lxLlvMm7zy6YqSzG2dr-05-_2i3RZ4iwdtJ6zJLSNBP_HtzCZNDObA/exec';
+        const DEFAULT_EPREUVES = [
+            "Course d'Orientation",
+            "VTT",
+            "Kayak",
+            "Run & Bike",
+            "Tir à l'arc",
+            "Trail",
+            "Épreuve surprise"
+        ];
+
+        const DEFAULT_EQUIPES = [
+            {
+                id: "EQ-1",
+                numero: "101",
+                eleve1: "Lucas Martin", sexe1: "G",
+                eleve2: "Emma Bernard", sexe2: "F",
+                eleve3: "Théo Dubois", sexe3: "G",
+                categorie: "Benjamins",
+                etablissement: "Collège Jean Monnet",
+                ville: "Les Sables-d'Olonne",
+                departs: { "Course d'Orientation": "09:15:12", "VTT": "10:02:45" }
+            },
+            {
+                id: "EQ-2",
+                numero: "102",
+                eleve1: "Chloé Petit", sexe1: "F",
+                eleve2: "Léa Durand", sexe2: "F",
+                eleve3: "Hugo Moreau", sexe3: "G",
+                categorie: "Benjamins",
+                etablissement: "Collège Paul Langevin",
+                ville: "Olonne-sur-Mer",
+                departs: { "Course d'Orientation": "09:18:30", "Kayak": "10:45:00", "Tir à l'arc": "11:20:10" }
+            },
+            {
+                id: "EQ-3",
+                numero: "201",
+                eleve1: "Nathan Leroy", sexe1: "G",
+                eleve2: "Camille Roux", sexe2: "F",
+                eleve3: "Maxime Girard", sexe3: "G",
+                categorie: "Minimes",
+                etablissement: "Collège Pierre Garcie-Ferrande",
+                ville: "Saint-Gilles-Croix-de-Vie",
+                departs: { "VTT": "09:05:22", "Run & Bike": "09:50:11", "Kayak": "10:35:04", "Trail": "11:15:40" }
+            },
+            {
+                id: "EQ-4",
+                numero: "202",
+                eleve1: "Manon Fournier", sexe1: "F",
+                eleve2: "Inès Lambert", sexe2: "F",
+                eleve3: "Antoine Bonnet", sexe3: "G",
+                categorie: "Minimes",
+                etablissement: "Collège Amiral Merveilleux",
+                ville: "Les Sables-d'Olonne",
+                departs: {}
+            },
+            {
+                id: "EQ-5",
+                numero: "301",
+                eleve1: "Jules Mercier", sexe1: "G",
+                eleve2: "Sarah Dupont", sexe2: "F",
+                eleve3: "Louis Lefevre", sexe3: "G",
+                categorie: "Lycées",
+                etablissement: "Lycée Savary de Mauléon",
+                ville: "Les Sables-d'Olonne",
+                departs: {
+                    "Course d'Orientation": "08:30:00", "VTT": "09:05:15", "Kayak": "09:45:30",
+                    "Run & Bike": "10:20:10", "Tir à l'arc": "10:55:00", "Trail": "11:30:25", "Épreuve surprise": "12:05:12"
+                }
+            },
+            {
+                id: "EQ-6",
+                numero: "302",
+                eleve1: "Clara Fontaine", sexe1: "F",
+                eleve2: "Arthur Chevalier", sexe2: "G",
+                eleve3: "Zoé Robin", sexe3: "F",
+                categorie: "Lycées",
+                etablissement: "Lycée Pierre Mendès France",
+                ville: "La Roche-sur-Yon",
+                departs: { "Course d'Orientation": "08:32:10", "VTT": "09:12:05" }
+            }
+        ];
+
+        // --- ÉTAT GLOBAL DE L'APPLICATION ---
+        let state = {
+            apiUrl: localStorage.getItem(LS_API_URL) || DEFAULT_API_URL,
+            epreuves: [...DEFAULT_EPREUVES],
+            equipes: JSON.parse(JSON.stringify(DEFAULT_EQUIPES)),
+            queue: JSON.parse(localStorage.getItem(LS_QUEUE) || '[]'),
+            publicCategory: 'Toutes',
+            autoRefreshTimer: null,
+            jugeUnlocked: false,
+            adminUnlocked: false,
+            pendingAuthTab: null,
+            adminEpreuvesDraft: [...DEFAULT_EPREUVES],
+            pendingCsvEquipes: [],
+            pendingWrites: 0,
+            isSyncing: false,
+            lastWriteTime: 0
+        };
+
+        // --- INITIALISATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalData();
+            updateSyncStatusUI();
+            updateQueueBadge();
+            renderAll();
+            startLiveClock();
+            startAutoRefresh();
+
+            // Si une URL Google Sheets est configurée, on synchronise immédiatement
+            if (state.apiUrl) {
+                document.getElementById('admin-api-url').value = state.apiUrl;
+                syncFromServer(false);
+            }
+        });
+
+        function loadLocalData() {
+            try {
+                const saved = localStorage.getItem(LS_DATA);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed.epreuves) && parsed.epreuves.length > 0) {
+                        state.epreuves = parsed.epreuves;
+                        state.adminEpreuvesDraft = [...parsed.epreuves];
+                    }
+                    if (Array.isArray(parsed.equipes)) {
+                        state.equipes = parsed.equipes;
+                    }
+                }
+            } catch (e) {
+                console.warn('Erreur lecture localStorage:', e);
+            }
+        }
+
+        function saveLocalData() {
+            try {
+                localStorage.setItem(LS_DATA, JSON.stringify({
+                    epreuves: state.epreuves,
+                    equipes: state.equipes
+                }));
+            } catch (e) {
+                console.warn('Erreur écriture localStorage:', e);
+            }
+        }
+
+        function saveQueue() {
+            localStorage.setItem(LS_QUEUE, JSON.stringify(state.queue));
+            updateQueueBadge();
+        }
+
+        // --- HORLOGE TEMPS RÉEL (Espace Juge) ---
+        function startLiveClock() {
+            const el = document.getElementById('live-clock');
+            const tick = () => {
+                el.textContent = getCurrentTimeString();
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        function getCurrentTimeString() {
+            const now = new Date();
+            return now.toTimeString().split(' ')[0]; // HH:MM:SS
+        }
+
+        function formatTimeDisplay(val) {
+            if (!val) return '';
+            const str = String(val).trim();
+            const match = str.match(/(\d{1,2}:\d{2}:\d{2})/);
+            if (match) return match[1];
+            const matchShort = str.match(/(\d{1,2}:\d{2})/);
+            return matchShort ? matchShort[1] : str;
+        }
+
+        function renderAll() {
+            populateJudgeEpreuves();
+            renderPublicTeams();
+            renderJudgeTeams();
+            renderAdminEpreuvesForm();
+            renderAdminTeamsList();
+        }
+
+        function populateJudgeEpreuves() {
+            const select = document.getElementById('judge-epreuve-select');
+            if (!select) return;
+            const prev = select.value;
+            select.innerHTML = state.epreuves
+                .map(ep => `<option value="${escapeHtml(ep)}">${escapeHtml(ep)}</option>`)
+                .join('');
+            if (prev && state.epreuves.includes(prev)) {
+                select.value = prev;
+            }
+        }
+
+        function renderStudentBadge(nom, sexe) {
+            const cleanNom = (nom || '').trim();
+            if (!cleanNom) return '';
+            const isF = (sexe || 'G').toString().trim().toUpperCase().startsWith('F');
+            const colorClass = isF
+                ? 'bg-pink-100 text-pink-800 border-pink-200'
+                : 'bg-sky-100 text-sky-800 border-sky-200';
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] sm:text-xs font-semibold ${colorClass} truncate max-w-full">${escapeHtml(cleanNom)}</span>`;
+        }
+
+        function setPublicCategory(cat) {
+            state.publicCategory = cat;
+            document.querySelectorAll('.pub-cat-btn').forEach(btn => {
+                const isActive = btn.dataset.cat === cat;
+                btn.className = isActive
+                    ? 'pub-cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-raid-navy text-white shadow-sm transition'
+                    : 'pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            renderPublicTeams();
+        }
+
+        function renderPublicTeams() {
+            const grid = document.getElementById('public-teams-grid');
+            const emptyState = document.getElementById('public-empty-state');
+            if (!grid || !emptyState) return;
+
+            const query = (document.getElementById('public-search')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('public-sort')?.value || 'numero';
+
+            let list = state.equipes.filter(eq => {
+                if (state.publicCategory !== 'Toutes' && eq.categorie !== state.publicCategory) return false;
+                if (!query) return true;
+                const haystack = `${eq.numero} ${eq.eleve1} ${eq.eleve2} ${eq.eleve3} ${eq.etablissement} ${eq.ville} ${eq.categorie}`.toLowerCase();
+                return haystack.includes(query);
+            });
+
+            const countValid = (eq) => state.epreuves.reduce((acc, ep) => acc + (eq.departs && eq.departs[ep] ? 1 : 0), 0);
+
+            list.sort((a, b) => {
+                switch (sortBy) {
+                    case 'nom':
+                        return (a.eleve1 || '').localeCompare(b.eleve1 || '', 'fr');
+                    case 'etablissement':
+                        return (a.etablissement || '').localeCompare(b.etablissement || '', 'fr');
+                    case 'categorie':
+                        return (a.categorie || '').localeCompare(b.categorie || '', 'fr');
+                    case 'epreuves_desc':
+                        return countValid(b) - countValid(a);
+                    case 'epreuves_asc':
+                        return countValid(a) - countValid(b);
+                    case 'numero':
+                    default:
+                        return (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0);
+                }
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = list.map(eq => {
+                const badgesHtml = state.epreuves.map(ep => {
+                    const startTime = formatTimeDisplay(eq.departs && eq.departs[ep]);
+                    const isStarted = Boolean(startTime);
+                    if (isStarted) {
+                        return `<div class="h-11 px-2 rounded-lg bg-emerald-600 text-white flex flex-col items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — Départ : ${escapeHtml(startTime)}">
+                            <span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
+                            <span class="text-[10px] font-mono opacity-95">${escapeHtml(startTime)}</span>
+                        </div>`;
+                    }
+                    return `<div class="h-11 px-2 rounded-lg bg-red-600 text-white flex items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — Non partie">
+                        <span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
+                    </div>`;
+                }).join('');
+
+                return `<article class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col gap-2.5">
+                    <div class="flex items-start gap-2.5">
+                        <div class="flex-shrink-0 min-w-[3.75rem] px-2.5 py-1.5 rounded-xl bg-raid-navy text-raid-gold border-2 border-raid-gold text-xl sm:text-2xl font-black text-center leading-none shadow-sm">
+                            #${escapeHtml(eq.numero)}
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-raid-navy">${escapeHtml(eq.categorie)}</span>
+                                <span class="text-xs font-medium text-slate-600 truncate">${escapeHtml(eq.etablissement)}${eq.ville ? ` • ${escapeHtml(eq.ville)}` : ''}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1">
+                                ${renderStudentBadge(eq.eleve1, eq.sexe1)}
+                                ${renderStudentBadge(eq.eleve2, eq.sexe2)}
+                                ${renderStudentBadge(eq.eleve3, eq.sexe3)}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        ${badgesHtml}
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function switchTab(tabName) {
+            if (tabName === 'juge' && !state.jugeUnlocked) {
+                openAuthModal('juge');
+                return;
+            }
+            if (tabName === 'admin' && !state.adminUnlocked) {
+                openAuthModal('admin');
+                return;
+            }
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('tab-active', isActive);
+                btn.classList.toggle('tab-inactive', !isActive);
+            });
+        }
+
+        function openAuthModal(tabName) {
+            state.pendingAuthTab = tabName;
+            const modal = document.getElementById('auth-modal');
+            const title = document.getElementById('auth-modal-title');
+            const desc = document.getElementById('auth-modal-desc');
+            const input = document.getElementById('auth-password-input');
+            const err = document.getElementById('auth-error-msg');
+
+            title.textContent = tabName === 'juge' ? 'Accès Espace Juge' : 'Accès Administration';
+            desc.textContent = tabName === 'juge'
+                ? 'Saisissez le mot de passe Juge pour valider les départs.'
+                : 'Saisissez le mot de passe Administration pour gérer les épreuves et les équipes.';
+            input.value = '';
+            err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeAuthModal() {
+            state.pendingAuthTab = null;
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function submitAuthPassword() {
+            const tabName = state.pendingAuthTab;
+            const input = document.getElementById('auth-password-input');
+            const err = document.getElementById('auth-error-msg');
+            const value = (input.value || '').trim();
+
+            const expected = tabName === 'juge' ? JUGE_PASSWORD : ADMIN_PASSWORD;
+            if (value === expected) {
+                if (tabName === 'juge') state.jugeUnlocked = true;
+                if (tabName === 'admin') state.adminUnlocked = true;
+                closeAuthModal();
+                switchTab(tabName);
+                showToast(`Accès ${tabName === 'juge' ? 'Juge' : 'Administration'} déverrouillé`, 'success');
+            } else {
+                err.classList.remove('hidden');
+                input.select();
+            }
+        }
+
+        function renderJudgeTeams() {
+            const grid = document.getElementById('judge-teams-grid');
+            const epreuve = document.getElementById('judge-epreuve-select').value;
+            const cat = document.getElementById('judge-cat-select').value;
+            const query = (document.getElementById('judge-search').value || '').trim().toLowerCase();
+
+            const list = state.equipes.filter(eq => {
+                if (cat !== 'Toutes' && eq.categorie !== cat) return false;
+                if (!query) return true;
+                const haystack = `${eq.numero} ${eq.eleve1} ${eq.eleve2} ${eq.eleve3} ${eq.etablissement} ${eq.ville} ${eq.categorie}`.toLowerCase();
+                return haystack.includes(query);
+            }).sort((a, b) => (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0));
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 font-medium border border-slate-100">Aucune équipe trouvée.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(eq => {
+                const startTime = formatTimeDisplay(eq.departs && eq.departs[epreuve]);
+                const isStarted = Boolean(startTime);
+                return `<div class="bg-white rounded-2xl p-4 shadow-sm border ${isStarted ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} flex items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0 flex-1">
+                        <div class="flex-shrink-0 px-2.5 py-1.5 rounded-xl bg-raid-navy text-raid-gold text-lg font-black leading-none">
+                            #${escapeHtml(eq.numero)}
+                        </div>
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-raid-navy">${escapeHtml(eq.categorie)}</span>
+                                <span class="text-xs text-slate-500 truncate">${escapeHtml(eq.etablissement)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1">
+                                ${renderStudentBadge(eq.eleve1, eq.sexe1)}
+                                ${renderStudentBadge(eq.eleve2, eq.sexe2)}
+                                ${renderStudentBadge(eq.eleve3, eq.sexe3)}
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="toggleDepart('${escapeJs(eq.id)}', '${escapeJs(epreuve)}')" class="flex-shrink-0 px-4 py-3 rounded-xl font-extrabold text-sm transition shadow-sm active:scale-95 ${isStarted ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-raid-orange hover:bg-orange-600 text-white'}">
+                        ${isStarted ? `✓ ${escapeHtml(startTime)}` : 'DÉPART'}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleDepart(equipeId, epreuve) {
+            const eq = state.equipes.find(e => e.id === equipeId);
+            if (!eq || !epreuve) return;
+            if (!eq.departs) eq.departs = {};
+
+            const prevTime = eq.departs[epreuve] || null;
+            if (prevTime) {
+                delete eq.departs[epreuve];
+                saveLocalData();
+                renderAll();
+                showToast(`Départ annulé pour #${eq.numero} (${epreuve})`, 'info', () => {
+                    eq.departs[epreuve] = prevTime;
+                    saveLocalData();
+                    renderAll();
+                    sendActionToServer({ action: 'setDepart', equipeId: eq.id, epreuve, heure: prevTime });
+                });
+                sendActionToServer({ action: 'setDepart', equipeId: eq.id, epreuve, heure: '' });
+            } else {
+                const nowStr = getCurrentTimeString();
+                eq.departs[epreuve] = nowStr;
+                saveLocalData();
+                renderAll();
+                showToast(`Départ validé #${eq.numero} à ${nowStr}`, 'success', () => {
+                    delete eq.departs[epreuve];
+                    saveLocalData();
+                    renderAll();
+                    sendActionToServer({ action: 'setDepart', equipeId: eq.id, epreuve, heure: '' });
+                });
+                sendActionToServer({ action: 'setDepart', equipeId: eq.id, epreuve, heure: nowStr });
+            }
+        }
+
+        // --- ESPACE ADMINISTRATION ---
+        function saveApiUrl() {
+            const url = (document.getElementById('admin-api-url').value || '').trim();
+            state.apiUrl = url;
+            localStorage.setItem(LS_API_URL, url);
+            updateSyncStatusUI();
+            if (url) {
+                showToast('URL Google Sheets enregistrée', 'success');
+                syncFromServer(true);
+            } else {
+                showToast('Passage en Mode Démo local', 'info');
+            }
+        }
+
+        function renderAdminEpreuvesForm() {
+            const container = document.getElementById('admin-epreuves-form');
+            const countEl = document.getElementById('admin-epreuves-count');
+            if (!container) return;
+            if (countEl) countEl.textContent = state.adminEpreuvesDraft.length;
+
+            container.innerHTML = state.adminEpreuvesDraft.map((nom, idx) => `
+                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span class="w-7 h-7 rounded-lg bg-raid-navy text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                    <input type="text" value="${escapeHtml(nom)}" oninput="state.adminEpreuvesDraft[${idx}] = this.value" class="admin-epreuve-input flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <button onclick="removeAdminEpreuve(${idx})" title="Supprimer cette épreuve" class="w-8 h-8 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold flex items-center justify-center flex-shrink-0">
+                        ×
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addAdminEpreuve() {
+            state.adminEpreuvesDraft.push(`Épreuve ${state.adminEpreuvesDraft.length + 1}`);
+            renderAdminEpreuvesForm();
+        }
+
+        function removeAdminEpreuve(idx) {
+            if (state.adminEpreuvesDraft.length <= 1) {
+                showToast('Il faut au moins 1 épreuve', 'error');
+                return;
+            }
+            state.adminEpreuvesDraft.splice(idx, 1);
+            renderAdminEpreuvesForm();
+        }
+
+        function removeLastAdminEpreuve() {
+            if (state.adminEpreuvesDraft.length <= 1) {
+                showToast('Il faut au moins 1 épreuve', 'error');
+                return;
+            }
+            state.adminEpreuvesDraft.pop();
+            renderAdminEpreuvesForm();
+        }
+
+        function saveEpreuvesFromAdmin() {
+            const inputs = document.querySelectorAll('.admin-epreuve-input');
+            const newEpreuves = Array.from(inputs)
+                .map(input => input.value.trim())
+                .filter(nom => nom !== '');
+
+            if (newEpreuves.length === 0) {
+                showToast('Veuillez renseigner au moins une épreuve', 'error');
+                return;
+            }
+
+            state.epreuves = newEpreuves;
+            state.adminEpreuvesDraft = [...newEpreuves];
+            saveLocalData();
+            renderAll();
+            showToast(`${newEpreuves.length} épreuve(s) enregistrée(s)`, 'success');
+
+            sendActionToServer({
+                action: 'saveEpreuves',
+                epreuves: state.epreuves
+            });
+        }
+
+        function resetDemoData() {
+            state.epreuves = [...DEFAULT_EPREUVES];
+            state.adminEpreuvesDraft = [...DEFAULT_EPREUVES];
+            state.equipes = JSON.parse(JSON.stringify(DEFAULT_EQUIPES));
+            saveLocalData();
+            renderAll();
+            showToast('Données de démonstration réinitialisées', 'info');
+        }
+
+        // --- GESTION & MODIFICATION DES ÉQUIPES (ADMINISTRATION) ---
+        function populateAdminEtabFilter() {
+            const select = document.getElementById('admin-teams-filter-etab');
+            if (!select) return;
+            const prev = select.value;
+            const etabs = Array.from(new Set(
+                state.equipes
+                    .map(eq => (eq.etablissement || '').trim())
+                    .filter(Boolean)
+            )).sort((a, b) => a.localeCompare(b, 'fr'));
+
+            select.innerHTML = `<option value="Tous">Tous les établissements</option>` +
+                etabs.map(etab => `<option value="${escapeHtml(etab)}">${escapeHtml(etab)}</option>`).join('');
+
+            if (prev && etabs.includes(prev)) {
+                select.value = prev;
+            }
+        }
+
+        function renderAdminTeamsList() {
+            const container = document.getElementById('admin-teams-list');
+            const countEl = document.getElementById('admin-teams-count');
+            if (!container) return;
+
+            populateAdminEtabFilter();
+
+            const query = (document.getElementById('admin-teams-search')?.value || '').trim().toLowerCase();
+            const filterCat = document.getElementById('admin-teams-filter-cat')?.value || 'Toutes';
+            const filterEtab = document.getElementById('admin-teams-filter-etab')?.value || 'Tous';
+
+            const list = state.equipes.filter(eq => {
+                if (filterCat !== 'Toutes' && eq.categorie !== filterCat) return false;
+                if (filterEtab !== 'Tous' && (eq.etablissement || '').trim() !== filterEtab) return false;
+                if (!query) return true;
+                const haystack = `${eq.numero} ${eq.eleve1} ${eq.eleve2} ${eq.eleve3} ${eq.etablissement} ${eq.ville} ${eq.categorie}`.toLowerCase();
+                return haystack.includes(query);
+            }).sort((a, b) => (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0));
+
+            if (countEl) {
+                countEl.textContent = list.length === state.equipes.length
+                    ? state.equipes.length
+                    : `${list.length}/${state.equipes.length}`;
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-slate-500 text-sm py-6 bg-slate-50 rounded-xl border border-slate-200">Aucune équipe trouvée.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(eq => `
+                <div class="flex items-start justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-raid-cyan transition">
+                    <div class="min-w-0 space-y-1 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-lg bg-raid-navy text-raid-gold text-xs font-black">#${escapeHtml(eq.numero)}</span>
+                            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-raid-navy text-[11px] font-bold">${escapeHtml(eq.categorie)}</span>
+                            <span class="text-xs text-slate-500 truncate">${escapeHtml(eq.etablissement)}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            ${renderStudentBadge(eq.eleve1, eq.sexe1)}
+                            ${renderStudentBadge(eq.eleve2, eq.sexe2)}
+                            ${renderStudentBadge(eq.eleve3, eq.sexe3)}
+                        </div>
+                    </div>
+                    <button onclick="openEditTeamModal('${escapeJs(eq.id)}')" class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-raid-navy hover:text-white border border-slate-300 text-raid-navy text-xs font-bold transition shadow-sm">
+                        Modifier
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openEditTeamModal(teamId) {
+            const modal = document.getElementById('team-edit-modal');
+            const title = document.getElementById('team-modal-title');
+            const deleteBtn = document.getElementById('btn-delete-team-modal');
+            const eq = teamId ? state.equipes.find(e => e.id === teamId) : null;
+
+            if (eq) {
+                title.textContent = `Modifier l'équipe #${eq.numero}`;
+                deleteBtn.classList.remove('hidden');
+                document.getElementById('edit-team-id').value = eq.id;
+                document.getElementById('edit-team-numero').value = eq.numero || '';
+                document.getElementById('edit-team-categorie').value = eq.categorie || 'Benjamins';
+                document.getElementById('edit-team-eleve1').value = eq.eleve1 || '';
+                document.getElementById('edit-team-sexe1').value = (eq.sexe1 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
+                document.getElementById('edit-team-eleve2').value = eq.eleve2 || '';
+                document.getElementById('edit-team-sexe2').value = (eq.sexe2 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
+                document.getElementById('edit-team-eleve3').value = eq.eleve3 || '';
+                document.getElementById('edit-team-sexe3').value = (eq.sexe3 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
+                document.getElementById('edit-team-etablissement').value = eq.etablissement || '';
+                document.getElementById('edit-team-ville').value = eq.ville || '';
+            } else {
+                title.textContent = 'Ajouter une nouvelle équipe';
+                deleteBtn.classList.add('hidden');
+                document.getElementById('edit-team-id').value = '';
+                document.getElementById('edit-team-numero').value = '';
+                document.getElementById('edit-team-categorie').value = 'Benjamins';
+                document.getElementById('edit-team-eleve1').value = '';
+                document.getElementById('edit-team-sexe1').value = 'G';
+                document.getElementById('edit-team-eleve2').value = '';
+                document.getElementById('edit-team-sexe2').value = 'G';
+                document.getElementById('edit-team-eleve3').value = '';
+                document.getElementById('edit-team-sexe3').value = 'G';
+                document.getElementById('edit-team-etablissement').value = '';
+                document.getElementById('edit-team-ville').value = '';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeEditTeamModal() {
+            document.getElementById('team-edit-modal').classList.add('hidden');
+        }
+
+        function saveTeamFromModal() {
+            const existingId = document.getElementById('edit-team-id').value;
+            const numero = document.getElementById('edit-team-numero').value.trim();
+            if (!numero) {
+                showToast("Le numéro d'équipe est obligatoire", 'error');
+                return;
+            }
+
+            const teamData = {
+                id: existingId || `EQ-${numero}-${Date.now()}`,
+                numero,
+                categorie: document.getElementById('edit-team-categorie').value,
+                eleve1: document.getElementById('edit-team-eleve1').value.trim(),
+                sexe1: document.getElementById('edit-team-sexe1').value,
+                eleve2: document.getElementById('edit-team-eleve2').value.trim(),
+                sexe2: document.getElementById('edit-team-sexe2').value,
+                eleve3: document.getElementById('edit-team-eleve3').value.trim(),
+                sexe3: document.getElementById('edit-team-sexe3').value,
+                etablissement: document.getElementById('edit-team-etablissement').value.trim(),
+                ville: document.getElementById('edit-team-ville').value.trim(),
+                departs: {}
+            };
+
+            if (existingId) {
+                const idx = state.equipes.findIndex(e => e.id === existingId);
+                if (idx !== -1) {
+                    teamData.departs = state.equipes[idx].departs || {};
+                    state.equipes[idx] = teamData;
+                }
+                showToast(`Équipe #${numero} mise à jour`, 'success');
+            } else {
+                state.equipes.push(teamData);
+                showToast(`Équipe #${numero} ajoutée`, 'success');
+            }
+
+            saveLocalData();
+            renderAll();
+            closeEditTeamModal();
+
+            sendActionToServer({
+                action: 'importEquipes',
+                equipes: state.equipes
+            });
+        }
+
+        function deleteTeamFromModal() {
+            const existingId = document.getElementById('edit-team-id').value;
+            if (!existingId) return;
+            const eq = state.equipes.find(e => e.id === existingId);
+            state.equipes = state.equipes.filter(e => e.id !== existingId);
+            saveLocalData();
+            renderAll();
+            closeEditTeamModal();
+            showToast(`Équipe #${eq ? eq.numero : ''} supprimée`, 'info');
+
+            sendActionToServer({
+                action: 'importEquipes',
+                equipes: state.equipes
+            });
+        }
+
+        // --- IMPORT / EXPORT CSV (10 COLONNES AVEC NUMÉRO D'ÉQUIPE) ---
+        function downloadCsvTemplate() {
+            const header = "Numero;Eleve 1;Sexe 1;Eleve 2;Sexe 2;Eleve 3;Sexe 3;Categorie;Etablissement;Ville\n";
+            const sample = "101;Lucas Martin;G;Emma Bernard;F;Théo Dubois;G;Benjamins;Collège Jean Monnet;Les Sables-d'Olonne\n" +
+                           "102;Léa Petit;F;Chloé Durand;F;Hugo Moreau;G;Minimes;Collège Paul Langevin;Olonne-sur-Mer";
+            const blob = new Blob(["\uFEFF" + header + sample], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'modele_equipes_raid2028.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function handleCsvUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result.replace(/^\uFEFF/, '');
+                const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+                if (lines.length === 0) return;
+
+                // Détection automatique du séparateur (; ou ,)
+                const sep = lines[0].includes(';') ? ';' : ',';
+                const parsed = [];
+
+                lines.forEach((line, idx) => {
+                    const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+                    if (cols.length < 8) return;
+                    // Ignorer la ligne d'en-tête éventuelle
+                    if (idx === 0 && (cols[0].toLowerCase().includes('num') || cols[0].toLowerCase().includes('n°') || (cols[7] || '').toLowerCase().includes('cat'))) return;
+
+                    const numEquipe = cols[0] || String(idx + 1);
+                    parsed.push({
+                        id: `EQ-${numEquipe}`,
+                        numero: numEquipe,
+                        eleve1: cols[1] || '',
+                        sexe1: (cols[2] || 'G').toUpperCase().startsWith('F') ? 'F' : 'G',
+                        eleve2: cols[3] || '',
+                        sexe2: (cols[4] || 'G').toUpperCase().startsWith('F') ? 'F' : 'G',
+                        eleve3: cols[5] || '',
+                        sexe3: (cols[6] || 'G').toUpperCase().startsWith('F') ? 'F' : 'G',
+                        categorie: cols[7] || 'Benjamins',
+                        etablissement: cols[8] || '',
+                        ville: cols[9] || '',
+                        departs: {}
+                    });
+                });
+
+                state.pendingCsvEquipes = parsed;
+                document.getElementById('csv-preview-count').textContent = parsed.length;
+                document.getElementById('csv-preview-body').innerHTML = parsed.map(eq => `
+                    <tr>
+                        <td class="p-2 font-mono font-bold text-raid-navy">#${escapeHtml(eq.numero)}</td>
+                        <td class="p-2">${escapeHtml(eq.eleve1)} (${eq.sexe1})</td>
+                        <td class="p-2">${escapeHtml(eq.eleve2)} (${eq.sexe2})</td>
+                        <td class="p-2">${escapeHtml(eq.eleve3)} (${eq.sexe3})</td>
+                        <td class="p-2 font-semibold">${escapeHtml(eq.categorie)}</td>
+                        <td class="p-2">${escapeHtml(eq.etablissement)}</td>
+                        <td class="p-2">${escapeHtml(eq.ville)}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('csv-preview-container').classList.remove('hidden');
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function cancelCsvImport() {
+            state.pendingCsvEquipes = [];
+            document.getElementById('csv-preview-container').classList.add('hidden');
+            document.getElementById('csv-file-input').value = '';
+        }
+
+        function confirmCsvImport() {
+            if (state.pendingCsvEquipes.length === 0) return;
+
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            state.pendingCsvEquipes.forEach(newEq => {
+                const existingIdx = state.equipes.findIndex(e => String(e.numero).trim() === String(newEq.numero).trim());
+                if (existingIdx !== -1) {
+                    // Conserve les heures de départ déjà enregistrées si le numéro existe déjà
+                    newEq.id = state.equipes[existingIdx].id;
+                    newEq.departs = state.equipes[existingIdx].departs || {};
+                    state.equipes[existingIdx] = newEq;
+                    updatedCount++;
+                } else {
+                    state.equipes.push(newEq);
+                    addedCount++;
+                }
+            });
+
+            saveLocalData();
+            renderAll();
+            showToast(`Import terminé : ${addedCount} ajoutée(s), ${updatedCount} mise(s) à jour`, 'success');
+
+            sendActionToServer({
+                action: 'importEquipes',
+                equipes: state.equipes
+            });
+
+            cancelCsvImport();
+        }
+
+        // ===========================================================
+        // 4. SYNCHRONISATION GOOGLE APPS SCRIPT & FILE D'ATTENTE
+        // ===========================================================
+        function updateSyncStatusUI(status = null) {
+            const btn = document.getElementById('sync-status-btn');
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            if (!btn || !dot) return;
+
+            let s = status;
+            if (!s) {
+                if (!state.apiUrl) s = 'error';
+                else if (state.isSyncing || state.pendingWrites > 0) s = 'syncing';
+                else if (state.queue.length > 0) s = 'error';
+                else s = 'ok';
+            }
+
+            const baseClass = 'px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm border border-white/40 transition active:scale-95 text-[11px] font-bold text-white whitespace-nowrap';
+
+            if (s === 'ok') {
+                btn.className = `${baseClass} bg-emerald-500 hover:bg-emerald-400`;
+                btn.title = 'À jour — Cliquer pour synchroniser';
+                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0';
+                if (text) text.textContent = 'À jour';
+            } else if (s === 'syncing') {
+                btn.className = `${baseClass} bg-amber-500`;
+                btn.title = 'Synchronisation en cours...';
+                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0 animate-pulse';
+                if (text) text.textContent = 'En cours de synchro';
+            } else {
+                btn.className = `${baseClass} bg-red-500 hover:bg-red-400`;
+                btn.title = 'Données non à jour — Cliquer pour actualiser';
+                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0';
+                if (text) text.textContent = 'Actualiser';
+            }
+        }
+
+        function forceManualSync() {
+            if (!state.apiUrl) {
+                showToast('Mode Démo local actif (configurez l\'URL dans Administration)', 'info');
+                return;
+            }
+            if (state.queue.length > 0) {
+                processSyncQueue();
+            } else {
+                syncFromServer(true);
+            }
+        }
+
+        function updateQueueBadge() {
+            const badge = document.getElementById('btn-queue-badge');
+            const countEl = document.getElementById('queue-count');
+            if (state.queue.length > 0 && state.apiUrl) {
+                countEl.textContent = state.queue.length;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+
+        async function syncFromServer(showFeedback = false) {
+            if (!state.apiUrl) {
+                if (showFeedback) showToast('Mode Démo local actif (configurez l\'URL dans Administration)', 'info');
+                return;
+            }
+
+            // Protection : ne jamais écraser un enregistrement local en cours ou en attente
+            if (state.pendingWrites > 0 || state.queue.length > 0) {
+                if (showFeedback) showToast('Enregistrement en cours, synchronisation différée', 'info');
+                return;
+            }
+            if (!showFeedback && Date.now() - state.lastWriteTime < 5000) {
+                return;
+            }
+
+            state.isSyncing = true;
+            updateSyncStatusUI('syncing');
+
+            try {
+                const separator = state.apiUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${state.apiUrl}${separator}action=getAll`);
+                if (!res.ok) throw new Error('Réponse réseau invalide');
+                const data = await res.json();
+
+                // Revérifie qu'aucune modification n'a démarré pendant le fetch
+                if (state.pendingWrites > 0 || state.queue.length > 0) {
+                    return;
+                }
+
+                if (Array.isArray(data.epreuves) && data.epreuves.length > 0) {
+                    state.epreuves = data.epreuves;
+                    state.adminEpreuvesDraft = [...data.epreuves];
+                }
+                if (Array.isArray(data.equipes)) {
+                    state.equipes = data.equipes;
+                }
+                saveLocalData();
+                renderAll();
+                updateSyncStatusUI('ok');
+                if (showFeedback) showToast('Données synchronisées avec Google Sheets', 'success');
+            } catch (err) {
+                console.error('Erreur synchro GET:', err);
+                updateSyncStatusUI('error');
+                if (showFeedback) showToast('Impossible de joindre Google Sheets', 'error');
+            } finally {
+                state.isSyncing = false;
+                if (state.pendingWrites === 0 && state.queue.length === 0) {
+                    updateSyncStatusUI();
+                }
+            }
+        }
+
+        async function sendActionToServer(payload) {
+            if (!state.apiUrl) return; // En mode démo, rien à envoyer
+
+            state.pendingWrites++;
+            state.lastWriteTime = Date.now();
+            updateSyncStatusUI('syncing');
+
+            try {
+                const res = await fetch(state.apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Évite le preflight CORS sur Apps Script
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Erreur HTTP');
+                state.lastWriteTime = Date.now();
+            } catch (err) {
+                console.warn('Échec envoi POST, ajout en file d\'attente:', err);
+                state.queue.push(payload);
+                saveQueue();
+                updateSyncStatusUI('error');
+                showToast('Connexion instable : action mise en file d\'attente', 'error');
+            } finally {
+                state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+                updateSyncStatusUI();
+            }
+        }
+
+        async function processSyncQueue() {
+            if (!state.apiUrl || state.queue.length === 0) return;
+            updateSyncStatusUI('syncing');
+            const remaining = [];
+            for (const item of state.queue) {
+                try {
+                    const res = await fetch(state.apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(item)
+                    });
+                    if (!res.ok) remaining.push(item);
+                } catch {
+                    remaining.push(item);
+                }
+            }
+            const sentCount = state.queue.length - remaining.length;
+            state.queue = remaining;
+            saveQueue();
+            if (sentCount > 0) {
+                showToast(`${sentCount} action(s) en attente synchronisée(s) !`, 'success');
+                if (state.queue.length === 0) {
+                    syncFromServer(false);
+                }
+            }
+            updateSyncStatusUI();
+        }
+
+        function startAutoRefresh() {
+            if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
+            // Auto-actualisation active en permanence par défaut toutes les 10 secondes
+            state.autoRefreshTimer = setInterval(() => {
+                if (state.apiUrl) {
+                    syncFromServer(false);
+                }
+            }, 10000);
+        }
+
+        // --- NOTIFICATIONS TOAST ---
+        function showToast(message, type = 'info', undoCallback = null) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-raid-navy text-white'
+            };
+            toast.className = `toast-enter pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            if (undoCallback) {
+                const undoBtn = document.createElement('button');
+                undoBtn.textContent = 'Annuler';
+                undoBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold flex-shrink-0';
+                undoBtn.onclick = () => {
+                    undoCallback();
+                    toast.remove();
+                };
+                toast.appendChild(undoBtn);
+            }
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, undoCallback ? 5000 : 3200);
+        }
+
+        // --- UTILITAIRES DE SÉCURITÉ ---
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
