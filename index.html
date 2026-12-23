@@ -588,7 +588,8 @@
             pendingCsvEquipes: [],
             pendingWrites: 0,
             isSyncing: false,
-            lastWriteTime: 0
+            lastWriteTime: 0,
+            isEditingEpreuves: false
         };
 
         // --- INITIALISATION ---
@@ -953,7 +954,7 @@
             container.innerHTML = state.adminEpreuvesDraft.map((nom, idx) => `
                 <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
                     <span class="w-7 h-7 rounded-lg bg-raid-navy text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                    <input type="text" value="${escapeHtml(nom)}" oninput="state.adminEpreuvesDraft[${idx}] = this.value" class="admin-epreuve-input flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <input type="text" value="${escapeHtml(nom)}" onfocus="state.isEditingEpreuves = true" oninput="state.isEditingEpreuves = true; state.adminEpreuvesDraft[${idx}] = this.value" class="admin-epreuve-input flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-raid-cyan">
                     <button onclick="removeAdminEpreuve(${idx})" title="Supprimer cette épreuve" class="w-8 h-8 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold flex items-center justify-center flex-shrink-0">
                         ×
                     </button>
@@ -962,6 +963,7 @@
         }
 
         function addAdminEpreuve() {
+            state.isEditingEpreuves = true;
             state.adminEpreuvesDraft.push(`Épreuve ${state.adminEpreuvesDraft.length + 1}`);
             renderAdminEpreuvesForm();
         }
@@ -971,6 +973,7 @@
                 showToast('Il faut au moins 1 épreuve', 'error');
                 return;
             }
+            state.isEditingEpreuves = true;
             state.adminEpreuvesDraft.splice(idx, 1);
             renderAdminEpreuvesForm();
         }
@@ -980,6 +983,7 @@
                 showToast('Il faut au moins 1 épreuve', 'error');
                 return;
             }
+            state.isEditingEpreuves = true;
             state.adminEpreuvesDraft.pop();
             renderAdminEpreuvesForm();
         }
@@ -997,6 +1001,7 @@
 
             state.epreuves = newEpreuves;
             state.adminEpreuvesDraft = [...newEpreuves];
+            state.isEditingEpreuves = false;
             saveLocalData();
             renderAll();
             showToast(`${newEpreuves.length} épreuve(s) enregistrée(s)`, 'success');
@@ -1369,6 +1374,9 @@
                 if (showFeedback) showToast('Enregistrement en cours, synchronisation différée', 'info');
                 return;
             }
+            if (!showFeedback && state.isEditingEpreuves) {
+                return;
+            }
             if (!showFeedback && Date.now() - state.lastWriteTime < 5000) {
                 return;
             }
@@ -1389,13 +1397,21 @@
 
                 if (Array.isArray(data.epreuves) && data.epreuves.length > 0) {
                     state.epreuves = data.epreuves;
-                    state.adminEpreuvesDraft = [...data.epreuves];
+                    if (!state.isEditingEpreuves) {
+                        state.adminEpreuvesDraft = [...data.epreuves];
+                    }
                 }
                 if (Array.isArray(data.equipes)) {
                     state.equipes = data.equipes;
                 }
                 saveLocalData();
-                renderAll();
+                populateJudgeEpreuves();
+                renderPublicTeams();
+                renderJudgeTeams();
+                if (!state.isEditingEpreuves) {
+                    renderAdminEpreuvesForm();
+                }
+                renderAdminTeamsList();
                 updateSyncStatusUI('ok');
                 if (showFeedback) showToast('Données synchronisées avec Google Sheets', 'success');
             } catch (err) {
