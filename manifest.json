@@ -1,0 +1,23 @@
+{
+"name": "RAID RÉGIONAL 2028 - Les Sables d'Olonne",
+"short_name": "RAID 2028",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"background_color": "#131b4d",
+"theme_color": "#131b4d",
+"icons": [
+{
+"src": "./logo.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any maskable"
+},
+{
+"src": "./logo.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
+}
