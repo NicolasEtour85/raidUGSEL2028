@@ -187,145 +187,102 @@
         <!-- ========================================================== -->
         <!-- ONGLET 2 : ESPACE JUGE                                     -->
         <!-- ========================================================== -->
-        <section id="view-juge" class="hidden space-y-5">
-            <!-- Panneau de contrôle du juge -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border-l-4 border-raid-orange space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-raid-navy flex items-center gap-2">
-                            Interface de validation Juge
-                        </h2>
-                        <p class="text-xs text-slate-500">Sélectionnez votre épreuve puis cliquez sur le bouton vert/orange face à l'équipe pour enregistrer l'heure exacte.</p>
+        <section id="view-juge" class="hidden space-y-4 pb-20">
+            <!-- Barre de filtres et recherche rapide (comme Espace Public) -->
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border-l-4 border-raid-orange space-y-3">
+                <div class="flex flex-col lg:flex-row gap-3 justify-between">
+                    <!-- Filtres par catégorie -->
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2" id="judge-cat-filters">
+                        <button onclick="setJudgeCategory('Toutes')" data-cat="Toutes" class="judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-raid-navy text-white shadow-sm transition">Toutes</button>
+                        <button onclick="setJudgeCategory('Benjamins')" data-cat="Benjamins" class="judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Benjamins</button>
+                        <button onclick="setJudgeCategory('Minimes')" data-cat="Minimes" class="judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Minimes</button>
+                        <button onclick="setJudgeCategory('Lycées')" data-cat="Lycées" class="judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lycées</button>
                     </div>
-                    <div id="live-clock" class="text-lg sm:text-xl font-mono font-extrabold text-raid-navy bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200 self-start md:self-auto">
-                        00:00:00
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <!-- Sélection épreuve -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">1. Épreuve à juger</label>
-                        <select id="judge-epreuve-select" onchange="renderJudgeTeams()" class="w-full px-3 py-3 rounded-xl border-2 border-raid-navy/20 font-bold text-raid-navy bg-slate-50 focus:outline-none focus:border-raid-cyan text-base">
-                            <!-- Rempli dynamiquement -->
-                        </select>
-                    </div>
-                    <!-- Sélection catégorie -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">2. Catégorie</label>
-                        <select id="judge-cat-select" onchange="renderJudgeTeams()" class="w-full px-3 py-3 rounded-xl border-2 border-raid-navy/20 font-bold text-raid-navy bg-slate-50 focus:outline-none focus:border-raid-cyan text-base">
-                            <option value="Toutes">Toutes les catégories</option>
-                            <option value="Benjamins">Benjamins</option>
-                            <option value="Minimes">Minimes</option>
-                            <option value="Lycées">Lycées</option>
-                        </select>
-                    </div>
                     <!-- Recherche rapide -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">3. Recherche rapide</label>
-                        <div class="relative">
-                            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input id="judge-search" type="text" oninput="renderJudgeTeams()" placeholder="N° d'équipe, élève, collège, ville..." class="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-raid-navy/20 font-medium text-base focus:outline-none focus:border-raid-cyan">
-                            <button onclick="document.getElementById('judge-search').value=''; renderJudgeTeams();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
-                        </div>
+                    <div class="relative flex-1 lg:max-w-md">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="judge-search" type="text" oninput="renderJudgeTeams()" placeholder="N° d'équipe, élève, collège, ville..." class="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan focus:border-raid-cyan">
+                        <button onclick="document.getElementById('judge-search').value=''; renderJudgeTeams();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
                     </div>
                 </div>
             </div>
 
             <!-- Liste/Grille tactile des équipes pour le juge -->
-            <div id="judge-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="judge-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 <!-- Injecté dynamiquement -->
+            </div>
+
+            <!-- Barre fixe en bas juste au-dessus du menu (Choix épreuve + Heure en direct) -->
+            <div class="fixed bottom-[62px] left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
+                <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-2">
+                    <select id="judge-epreuve-select" onchange="renderJudgeTeams()" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-amber-100 border-2 border-raid-gold/60 font-extrabold text-raid-navy text-sm focus:outline-none focus:ring-2 focus:ring-raid-gold">
+                        <option value="">Choisir l'épreuve</option>
+                    </select>
+                    <div id="live-clock" class="flex-shrink-0 text-base sm:text-lg font-mono font-extrabold text-raid-navy bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 leading-none">
+                        00:00:00
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- ========================================================== -->
-        <!-- ONGLET 3 : ESPACE ADMINISTRATION                           -->
+        <!-- ONGLET 3 : ADMINISTRATION                                  -->
         <!-- ========================================================== -->
-        <section id="view-admin" class="hidden space-y-6">
-            <!-- 1. Configuration Google Sheets -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <span class="w-8 h-8 rounded-lg bg-raid-cyan/15 text-raid-cyan flex items-center justify-center font-bold">1</span>
-                    <h3 class="text-lg font-bold text-raid-navy">Connexion Google Sheets (Apps Script)</h3>
+        <section id="view-admin" class="hidden space-y-5">
+            <!-- 1. Connexion Google Sheets -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-raid-navy">1. Connexion Google Sheets (API)</h2>
+                    <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        Réinitialiser Démo
+                    </button>
                 </div>
-                <p class="text-sm text-slate-600">Collez ici l'URL de déploiement de votre application web Google Apps Script (se terminant par <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">/exec</code>). Laissez vide pour rester en Mode Démo local.</p>
+                <p class="text-xs sm:text-sm text-slate-500">URL de votre application Web Google Apps Script (se terminant par <code class="bg-slate-100 px-1 rounded">/exec</code>).</p>
                 <div class="flex flex-col sm:flex-row gap-2">
-                    <input id="admin-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-raid-cyan">
-                    <button onclick="saveApiUrl()" class="px-5 py-2.5 rounded-xl bg-raid-navy hover:bg-raid-navy-light text-white text-sm font-bold transition shadow-sm whitespace-nowrap">
-                        Enregistrer l'URL
-                    </button>
-                    <button onclick="syncFromServer(true)" class="px-5 py-2.5 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-sm font-bold transition shadow-sm whitespace-nowrap">
-                        Tester / Synchroniser
-                    </button>
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                    <button onclick="downloadCsvTemplate()" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-raid-navy transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        Télécharger un modèle CSV
-                    </button>
-                    <button onclick="resetDemoData()" class="text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 transition">
-                        Réinitialiser les données de démo
+                    <input id="admin-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <button onclick="saveApiUrl()" class="px-5 py-2 rounded-xl bg-raid-navy hover:bg-raid-navy-light text-white text-sm font-bold transition shadow-sm flex-shrink-0">
+                        Enregistrer &amp; Connecter
                     </button>
                 </div>
             </div>
 
-            <!-- 2. Gestion dynamique des épreuves -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg bg-raid-gold/25 text-raid-navy flex items-center justify-center font-bold">2</span>
-                        <h3 class="text-lg font-bold text-raid-navy">Configuration des Épreuves (<span id="admin-epreuves-count">0</span>)</h3>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="removeLastAdminEpreuve()" title="Supprimer la dernière épreuve" class="w-10 h-10 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xl font-black transition shadow-sm flex items-center justify-center active:scale-95">
-                            −
+            <!-- 2. Configuration des épreuves -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-raid-navy">
+                        2. Configuration des Épreuves (<span id="admin-epreuves-count">0</span>)
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="addAdminEpreuve()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition border border-sky-200">
+                            + Ajouter une épreuve
                         </button>
-                        <button onclick="addAdminEpreuve()" title="Ajouter une épreuve" class="w-10 h-10 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-xl font-black transition shadow-sm flex items-center justify-center active:scale-95">
-                            +
+                        <button onclick="saveEpreuvesFromAdmin()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                            Enregistrer les épreuves
                         </button>
                     </div>
                 </div>
-                <div id="admin-epreuves-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Champs générés dynamiquement -->
-                </div>
-                <div class="flex justify-end pt-2">
-                    <button onclick="saveEpreuvesFromAdmin()" class="px-6 py-2.5 rounded-xl bg-raid-gold hover:bg-amber-400 text-raid-navy text-sm font-extrabold transition shadow-sm">
-                        Enregistrer les épreuves
-                    </button>
+                <p class="text-xs text-slate-500">La synchronisation automatique est mise en pause pendant la saisie pour ne pas écraser vos modifications.</p>
+                <div id="admin-epreuves-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <!-- Injecté dynamiquement par JS -->
                 </div>
             </div>
 
-            <!-- 3. Import CSV des équipes -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <span class="w-8 h-8 rounded-lg bg-raid-orange/15 text-raid-orange flex items-center justify-center font-bold">3</span>
-                    <h3 class="text-lg font-bold text-raid-navy">Import CSV des équipes</h3>
+            <!-- 3. Import CSV -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-raid-navy">3. Importer des équipes (CSV)</h2>
+                    <button onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        Télécharger le modèle CSV
+                    </button>
                 </div>
-                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 space-y-1">
-                    <p class="font-bold text-raid-navy">Format attendu — 10 colonnes (séparateur <code class="bg-white px-1 rounded border">;</code> ou <code class="bg-white px-1 rounded border">,</code>, encodage UTF-8) :</p>
-                    <p class="font-mono text-[11px] sm:text-xs">1: Numéro d'équipe | 2: Élève 1 | 3: Sexe 1 (F/G) | 4: Élève 2 | 5: Sexe 2 | 6: Élève 3 | 7: Sexe 3 | 8: Catégorie | 9: Établissement | 10: Ville</p>
-                </div>
-
-                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-raid-cyan/50 rounded-2xl cursor-pointer bg-cyan-50/30 hover:bg-cyan-50 transition">
-                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                        <svg class="w-8 h-8 mb-2 text-raid-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                        <p class="text-sm text-slate-600 font-semibold">Cliquez pour choisir un fichier <span class="text-raid-cyan">.csv</span></p>
-                    </div>
-                    <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)">
-                </label>
-
-                <!-- Zone d'aperçu avant import -->
-                <div id="csv-preview-container" class="hidden space-y-3">
-                    <div class="flex items-center justify-between">
-                        <p class="text-sm font-bold text-raid-navy"><span id="csv-preview-count">0</span> équipe(s) prête(s) à être importée(s)</p>
-                        <div class="flex gap-2">
-                            <button onclick="cancelCsvImport()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700">Annuler</button>
-                            <button onclick="confirmCsvImport()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow">Confirmer l'import</button>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto max-h-64 rounded-xl border border-slate-200">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-raid-navy text-white sticky top-0">
+                <p class="text-xs text-slate-500">Colonnes : <code class="bg-slate-100 px-1 rounded">Numero;Eleve 1;Sexe 1;Eleve 2;Sexe 2;Eleve 3;Sexe 3;Categorie;Etablissement;Ville</code></p>
+                <input id="csv-file-input" type="file" accept=".csv,text/csv" onchange="handleCsvUpload(event)" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-raid-navy file:text-white hover:file:bg-raid-navy-light cursor-pointer">
+                <div id="csv-preview-container" class="hidden space-y-3 pt-2">
+                    <p class="text-sm font-bold text-raid-navy">Aperçu : <span id="csv-preview-count">0</span> équipe(s) prête(s) à importer</p>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-64">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
                                 <tr>
                                     <th class="p-2">N°</th>
                                     <th class="p-2">Élève 1</th>
@@ -336,37 +293,43 @@
                                     <th class="p-2">Ville</th>
                                 </tr>
                             </thead>
-                            <tbody id="csv-preview-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                            <tbody id="csv-preview-body" class="divide-y divide-slate-100"></tbody>
                         </table>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="cancelCsvImport()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Annuler</button>
+                        <button onclick="confirmCsvImport()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">Confirmer l'import</button>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. Gestion & modification des équipes existantes -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">4</span>
-                        <h3 class="text-lg font-bold text-raid-navy">Gestion des équipes (<span id="admin-teams-count">0</span>)</h3>
-                    </div>
-                    <button onclick="openEditTeamModal(null)" class="px-4 py-1.5 rounded-xl bg-raid-cyan hover:bg-cyan-500 text-white text-sm font-bold transition shadow-sm">
-                        + Ajouter une équipe
+            <!-- 4. Gestion des équipes -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-raid-navy">
+                        4. Gestion des équipes (<span id="admin-teams-count">0</span>)
+                    </h2>
+                    <button onclick="openEditTeamModal('')" class="px-4 py-2 rounded-xl bg-raid-navy hover:bg-raid-navy-light text-white text-xs font-bold transition shadow-sm">
+                        + Nouvelle équipe
                     </button>
                 </div>
+
+                <!-- Recherche & Filtres (Catégorie / Établissement) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="admin-teams-search" type="text" oninput="renderAdminTeamsList()" placeholder="Rechercher (N°, élève, ville...)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
-                    <select id="admin-teams-filter-cat" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <input id="admin-teams-search" type="text" oninput="renderAdminTeamsList()" placeholder="Rechercher n°, élève, ville..." class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <select id="admin-teams-filter-cat" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
                         <option value="Toutes">Toutes les catégories</option>
                         <option value="Benjamins">Benjamins</option>
                         <option value="Minimes">Minimes</option>
                         <option value="Lycées">Lycées</option>
                     </select>
-                    <select id="admin-teams-filter-etab" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
+                    <select id="admin-teams-filter-etab" onchange="renderAdminTeamsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
                         <option value="Tous">Tous les établissements</option>
                     </select>
                 </div>
-                <div id="admin-teams-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[32rem] overflow-y-auto pr-1">
-                    <!-- Injecté dynamiquement -->
+
+                <div id="admin-teams-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <!-- Injecté dynamiquement par JS -->
                 </div>
             </div>
         </section>
@@ -463,7 +426,13 @@
             </div>
             <p id="auth-modal-desc" class="text-sm text-slate-600">Veuillez saisir le mot de passe pour accéder à cet espace.</p>
             <div>
-                <input id="auth-password-input" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') submitAuthPassword()" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold text-raid-navy focus:outline-none focus:border-raid-cyan">
+                <div class="relative">
+                    <input id="auth-password-input" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') submitAuthPassword()" class="w-full pl-4 pr-11 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold text-raid-navy focus:outline-none focus:border-raid-cyan">
+                    <button type="button" onclick="toggleAuthPasswordVisibility()" title="Afficher / masquer le mot de passe" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-raid-navy transition">
+                        <svg id="auth-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <svg id="auth-eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                    </button>
+                </div>
                 <p id="auth-error-msg" class="hidden text-xs font-bold text-red-600 mt-1.5">Mot de passe incorrect.</p>
             </div>
             <div class="flex justify-end gap-2 pt-1">
@@ -580,6 +549,7 @@
             equipes: JSON.parse(JSON.stringify(DEFAULT_EQUIPES)),
             queue: JSON.parse(localStorage.getItem(LS_QUEUE) || '[]'),
             publicCategory: 'Toutes',
+            judgeCategory: 'Toutes',
             autoRefreshTimer: null,
             jugeUnlocked: false,
             adminUnlocked: false,
@@ -608,7 +578,8 @@
 
             // Si une URL Google Sheets est configurée, on synchronise immédiatement
             if (state.apiUrl) {
-                document.getElementById('admin-api-url').value = state.apiUrl;
+                const apiUrlInput = document.getElementById('admin-api-url');
+                if (apiUrlInput) apiUrlInput.value = state.apiUrl;
                 syncFromServer(false);
             }
         });
@@ -683,11 +654,13 @@
             const select = document.getElementById('judge-epreuve-select');
             if (!select) return;
             const prev = select.value;
-            select.innerHTML = state.epreuves
+            select.innerHTML = `<option value="">Choisir l'épreuve</option>` + state.epreuves
                 .map(ep => `<option value="${escapeHtml(ep)}">${escapeHtml(ep)}</option>`)
                 .join('');
             if (prev && state.epreuves.includes(prev)) {
                 select.value = prev;
+            } else {
+                select.value = '';
             }
         }
 
@@ -785,7 +758,7 @@
                         ${renderStudentBadge(eq.eleve2, eq.sexe2)}
                         ${renderStudentBadge(eq.eleve3, eq.sexe3)}
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
                         ${badgesHtml}
                     </div>
                 </article>`;
@@ -819,45 +792,80 @@
             const desc = document.getElementById('auth-modal-desc');
             const input = document.getElementById('auth-password-input');
             const err = document.getElementById('auth-error-msg');
+            const eyeOpen = document.getElementById('auth-eye-open');
+            const eyeClosed = document.getElementById('auth-eye-closed');
 
             title.textContent = tabName === 'juge' ? 'Accès Espace Juge' : 'Accès Administration';
             desc.textContent = tabName === 'juge'
                 ? 'Saisissez le mot de passe Juge pour valider les départs.'
                 : 'Saisissez le mot de passe Administration pour gérer les épreuves et les équipes.';
             input.value = '';
+            input.type = 'password';
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+            }
             err.classList.add('hidden');
             modal.classList.remove('hidden');
             setTimeout(() => input.focus(), 50);
         }
 
+        function toggleAuthPasswordVisibility() {
+            const input = document.getElementById('auth-password-input');
+            const eyeOpen = document.getElementById('auth-eye-open');
+            const eyeClosed = document.getElementById('auth-eye-closed');
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.classList.toggle('hidden', isHidden);
+                eyeClosed.classList.toggle('hidden', !isHidden);
+            }
+        }
+
         function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.classList.add('hidden');
             state.pendingAuthTab = null;
-            document.getElementById('auth-modal').classList.add('hidden');
         }
 
         function submitAuthPassword() {
-            const tabName = state.pendingAuthTab;
             const input = document.getElementById('auth-password-input');
             const err = document.getElementById('auth-error-msg');
-            const value = (input.value || '').trim();
+            if (!input) return;
+            const val = input.value.trim();
+            const targetTab = state.pendingAuthTab;
 
-            const expected = tabName === 'juge' ? JUGE_PASSWORD : ADMIN_PASSWORD;
-            if (value === expected) {
-                if (tabName === 'juge') state.jugeUnlocked = true;
-                if (tabName === 'admin') state.adminUnlocked = true;
+            if (targetTab === 'juge' && val === JUGE_PASSWORD) {
+                state.jugeUnlocked = true;
                 closeAuthModal();
-                switchTab(tabName);
-                showToast(`Accès ${tabName === 'juge' ? 'Juge' : 'Administration'} déverrouillé`, 'success');
+                switchTab('juge');
+            } else if (targetTab === 'admin' && val === ADMIN_PASSWORD) {
+                state.adminUnlocked = true;
+                closeAuthModal();
+                switchTab('admin');
             } else {
-                err.classList.remove('hidden');
+                if (err) err.classList.remove('hidden');
+                input.focus();
                 input.select();
             }
         }
 
+        function setJudgeCategory(cat) {
+            state.judgeCategory = cat;
+            document.querySelectorAll('.judge-cat-btn').forEach(btn => {
+                const isActive = btn.dataset.cat === cat;
+                btn.className = isActive
+                    ? 'judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-raid-navy text-white shadow-sm transition'
+                    : 'judge-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            renderJudgeTeams();
+        }
+
         function renderJudgeTeams() {
             const grid = document.getElementById('judge-teams-grid');
-            const epreuve = document.getElementById('judge-epreuve-select').value;
-            const cat = document.getElementById('judge-cat-select').value;
+            const epreuve = document.getElementById('judge-epreuve-select')?.value || '';
+            const cat = state.judgeCategory || 'Toutes';
             const query = (document.getElementById('judge-search').value || '').trim().toLowerCase();
 
             const list = state.equipes.filter(eq => {
@@ -873,8 +881,14 @@
             }
 
             grid.innerHTML = list.map(eq => {
-                const startTime = formatTimeDisplay(eq.departs && eq.departs[epreuve]);
+                const startTime = epreuve ? formatTimeDisplay(eq.departs && eq.departs[epreuve]) : '';
                 const isStarted = Boolean(startTime);
+                const btnHtml = !epreuve
+                    ? `<button disabled class="flex-shrink-0 px-3 py-3 rounded-xl font-bold text-xs bg-slate-200 text-slate-500 cursor-not-allowed">Épreuve ?</button>`
+                    : `<button onclick="toggleDepart('${escapeJs(eq.id)}', '${escapeJs(epreuve)}')" class="flex-shrink-0 px-4 py-3 rounded-xl font-extrabold text-sm transition shadow-sm active:scale-95 ${isStarted ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-raid-orange hover:bg-orange-600 text-white'}">
+                        ${isStarted ? `✓ ${escapeHtml(startTime)}` : 'DÉPART'}
+                    </button>`;
+
                 return `<div class="bg-white rounded-2xl p-4 shadow-sm border ${isStarted ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} flex items-center justify-between gap-3">
                     <div class="flex items-start gap-3 min-w-0 flex-1">
                         <div class="flex-shrink-0 px-2.5 py-1.5 rounded-xl bg-raid-navy text-raid-gold text-lg font-black leading-none">
@@ -892,9 +906,7 @@
                             </div>
                         </div>
                     </div>
-                    <button onclick="toggleDepart('${escapeJs(eq.id)}', '${escapeJs(epreuve)}')" class="flex-shrink-0 px-4 py-3 rounded-xl font-extrabold text-sm transition shadow-sm active:scale-95 ${isStarted ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-raid-orange hover:bg-orange-600 text-white'}">
-                        ${isStarted ? `✓ ${escapeHtml(startTime)}` : 'DÉPART'}
-                    </button>
+                    ${btnHtml}
                 </div>`;
             }).join('');
         }
