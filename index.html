@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="RAID 2028">
     <link rel="apple-touch-icon" href="./logo.png">
     <link rel="icon" type="image/png" href="./logo.png">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"RAID RÉGIONAL 2028 - Les Sables d&#39;Olonne","short_name":"RAID 2028","start_url":".","display":"standalone","background_color":"#131b4d","theme_color":"#131b4d","icons":[{"src":"./logo.png","sizes":"192x192","type":"image/png"},{"src":"./logo.png","sizes":"512x512","type":"image/png"}]}'>
+    <link rel="manifest" href="./manifest.json">
     <!-- Police Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,11 +93,11 @@
 
     <!-- ==================== EN-TÊTE PRINCIPAL ==================== -->
     <header class="bg-raid-navy text-white shadow-lg sticky top-0 z-40 border-b-4 border-raid-cyan">
-        <div class="max-w-7xl mx-auto px-4 py-3">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+            <div class="flex items-center justify-between gap-2">
                 <!-- Logo officiel + Titre -->
-                <div class="flex items-center gap-3">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white p-1.5 shadow-md ring-2 ring-white flex-shrink-0 flex items-center justify-center overflow-hidden">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-md ring-2 ring-white flex-shrink-0 flex items-center justify-center overflow-hidden">
                         <img
                             src="./logo.png"
                             alt="Logo Raid Régional 2028"
@@ -105,79 +105,70 @@
                             onerror="this.onerror=null;this.src='https://placehold.co/120x120/ffffff/131b4d?text=RAID+2028';"
                         >
                     </div>
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none flex items-center gap-2">
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-2xl font-black tracking-tight leading-none truncate">
                             RAID RÉGIONAL <span class="text-raid-gold">2028</span>
                         </h1>
-                        <p class="text-xs sm:text-sm font-medium text-raid-cyan tracking-wide mt-0.5">
+                        <p class="text-[11px] sm:text-sm font-medium text-raid-cyan tracking-wide mt-0.5 truncate">
                             Les Sables d'Olonne • Suivi en direct
                         </p>
                     </div>
                 </div>
 
-                <!-- Statut de synchronisation unique & cliquable (vert / orange / rouge) -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="btn-queue-badge" onclick="processSyncQueue()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-raid-orange text-white hover:bg-orange-600 transition shadow" title="Cliquer pour renvoyer les actions en attente">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-                        <span id="queue-count">0</span> en attente
+                <!-- Statut de synchronisation compact forcé en haut à droite -->
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button id="btn-queue-badge" onclick="processSyncQueue()" class="hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-raid-orange text-white hover:bg-orange-600 transition shadow" title="Cliquer pour renvoyer les actions en attente">
+                        <span id="queue-count">0</span>
                     </button>
-                    <button id="sync-status-btn" onclick="forceManualSync()" title="Cliquer pour forcer la synchronisation" class="px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm border border-white/40 transition active:scale-95 text-[11px] font-bold text-white whitespace-nowrap bg-amber-500">
-                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-white flex-shrink-0"></span>
-                        <span id="sync-status-text">En cours de synchro</span>
+                    <button id="sync-status-btn" onclick="forceManualSync()" title="Cliquer pour forcer la synchronisation" class="px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm border border-white/40 transition active:scale-95 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap bg-amber-500">
+                        <span id="sync-status-dot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white flex-shrink-0"></span>
+                        <span id="sync-status-text">Synchro...</span>
                     </button>
                 </div>
             </div>
-
-            <!-- Navigation 3 Onglets -->
-            <nav class="flex gap-1.5 mt-3 overflow-x-auto pb-0.5">
-                <button data-tab="public" onclick="switchTab('public')" class="tab-btn tab-active flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    Espace Public
-                </button>
-                <button data-tab="juge" onclick="switchTab('juge')" class="tab-btn tab-inactive flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Espace Juge
-                </button>
-                <button data-tab="admin" onclick="switchTab('admin')" class="tab-btn tab-inactive flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    Administration
-                </button>
-            </nav>
         </div>
     </header>
 
+    <!-- ==================== NAVIGATION FIXE EN BAS (3 ONGLETS SUR UNE LIGNE) ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-raid-navy border-t-2 border-raid-cyan shadow-[0_-4px_12px_rgba(0,0,0,0.2)]">
+        <div class="max-w-7xl mx-auto px-2 py-1.5 grid grid-cols-3 gap-1.5">
+            <button data-tab="public" onclick="switchTab('public')" class="tab-btn tab-active flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                <span class="truncate">Public</span>
+            </button>
+            <button data-tab="juge" onclick="switchTab('juge')" class="tab-btn tab-inactive flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="truncate">Juge</span>
+            </button>
+            <button data-tab="admin" onclick="switchTab('admin')" class="tab-btn tab-inactive flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="truncate">Admin</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- ==================== CONTENU PRINCIPAL ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24">
 
         <!-- ========================================================== -->
         <!-- ONGLET 1 : ESPACE PUBLIC                                   -->
         <!-- ========================================================== -->
         <section id="view-public" class="space-y-4">
-            <!-- Barre de filtres, recherche et tri (directement en haut pour une lisibilité maximale) -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+            <!-- Barre de filtres et recherche (sans tri pour une lisibilité optimale) -->
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-100 space-y-3">
                 <div class="flex flex-col lg:flex-row gap-3 justify-between">
                     <!-- Filtres par catégorie -->
-                    <div class="flex flex-wrap gap-2" id="public-cat-filters">
-                        <button onclick="setPublicCategory('Toutes')" data-cat="Toutes" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-raid-navy text-white shadow-sm transition">Toutes</button>
-                        <button onclick="setPublicCategory('Benjamins')" data-cat="Benjamins" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Benjamins</button>
-                        <button onclick="setPublicCategory('Minimes')" data-cat="Minimes" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Minimes</button>
-                        <button onclick="setPublicCategory('Lycées')" data-cat="Lycées" class="pub-cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lycées</button>
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2" id="public-cat-filters">
+                        <button onclick="setPublicCategory('Toutes')" data-cat="Toutes" class="pub-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-raid-navy text-white shadow-sm transition">Toutes</button>
+                        <button onclick="setPublicCategory('Benjamins')" data-cat="Benjamins" class="pub-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Benjamins</button>
+                        <button onclick="setPublicCategory('Minimes')" data-cat="Minimes" class="pub-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Minimes</button>
+                        <button onclick="setPublicCategory('Lycées')" data-cat="Lycées" class="pub-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lycées</button>
                     </div>
 
-                    <!-- Recherche et Tri -->
-                    <div class="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-xl">
-                        <div class="relative flex-1">
-                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input id="public-search" type="text" oninput="renderPublicTeams()" placeholder="N° d'équipe, élève, établissement, ville..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan focus:border-raid-cyan">
-                        </div>
-                        <select id="public-sort" onchange="renderPublicTeams()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-raid-cyan">
-                            <option value="numero">Trier par : N° d'équipe</option>
-                            <option value="nom">Trier par : Nom d'élève (A-Z)</option>
-                            <option value="etablissement">Trier par : Établissement</option>
-                            <option value="categorie">Trier par : Catégorie</option>
-                            <option value="epreuves_desc">Trier par : Épreuves validées (desc.)</option>
-                            <option value="epreuves_asc">Trier par : Épreuves validées (asc.)</option>
-                        </select>
+                    <!-- Recherche -->
+                    <div class="relative flex-1 lg:max-w-md">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="public-search" type="text" oninput="renderPublicTeams()" placeholder="N° d'équipe, élève, établissement, ville..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-raid-cyan focus:border-raid-cyan">
                     </div>
                 </div>
             </div>
@@ -483,12 +474,12 @@
     </div>
 
     <!-- ==================== PIED DE PAGE ==================== -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+    <footer class="bg-white border-t border-slate-200 py-4 pb-20 text-center text-xs text-slate-500 mt-auto">
         <span class="font-bold text-raid-navy">RAID RÉGIONAL 2028</span> — Les Sables d'Olonne • Application prête pour GitHub Pages
     </footer>
 
     <!-- ==================== CONTENEUR TOAST ==================== -->
-    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-20 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
 
     <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
     <script>
@@ -609,6 +600,11 @@
             startLiveClock();
             startAutoRefresh();
 
+            // Enregistrement du Service Worker pour rendre l'application installable (PWA)
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW:', err));
+            }
+
             // Si une URL Google Sheets est configurée, on synchronise immédiatement
             if (state.apiUrl) {
                 document.getElementById('admin-api-url').value = state.apiUrl;
@@ -701,7 +697,7 @@
             const colorClass = isF
                 ? 'bg-pink-100 text-pink-800 border-pink-200'
                 : 'bg-sky-100 text-sky-800 border-sky-200';
-            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] sm:text-xs font-semibold ${colorClass} truncate max-w-full">${escapeHtml(cleanNom)}</span>`;
+            return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md border text-[10px] sm:text-xs font-semibold ${colorClass} truncate w-full text-center" title="${escapeHtml(cleanNom)}">${escapeHtml(cleanNom)}</span>`;
         }
 
         function setPublicCategory(cat) {
@@ -721,34 +717,13 @@
             if (!grid || !emptyState) return;
 
             const query = (document.getElementById('public-search')?.value || '').trim().toLowerCase();
-            const sortBy = document.getElementById('public-sort')?.value || 'numero';
 
             let list = state.equipes.filter(eq => {
                 if (state.publicCategory !== 'Toutes' && eq.categorie !== state.publicCategory) return false;
                 if (!query) return true;
                 const haystack = `${eq.numero} ${eq.eleve1} ${eq.eleve2} ${eq.eleve3} ${eq.etablissement} ${eq.ville} ${eq.categorie}`.toLowerCase();
                 return haystack.includes(query);
-            });
-
-            const countValid = (eq) => state.epreuves.reduce((acc, ep) => acc + (eq.departs && eq.departs[ep] ? 1 : 0), 0);
-
-            list.sort((a, b) => {
-                switch (sortBy) {
-                    case 'nom':
-                        return (a.eleve1 || '').localeCompare(b.eleve1 || '', 'fr');
-                    case 'etablissement':
-                        return (a.etablissement || '').localeCompare(b.etablissement || '', 'fr');
-                    case 'categorie':
-                        return (a.categorie || '').localeCompare(b.categorie || '', 'fr');
-                    case 'epreuves_desc':
-                        return countValid(b) - countValid(a);
-                    case 'epreuves_asc':
-                        return countValid(a) - countValid(b);
-                    case 'numero':
-                    default:
-                        return (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0);
-                }
-            });
+            }).sort((a, b) => (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0));
 
             if (list.length === 0) {
                 grid.innerHTML = '';
@@ -768,11 +743,21 @@
                     return 0;
                 });
 
-                const badgesHtml = sortedEpreuves.map(ep => {
+                // Identifier la dernière épreuve avec départ (la plus récente = en cours)
+                let latestStartedIndex = -1;
+                sortedEpreuves.forEach((ep, idx) => {
+                    const t = formatTimeDisplay(eq.departs && eq.departs[ep]);
+                    if (t) latestStartedIndex = idx;
+                });
+
+                const badgesHtml = sortedEpreuves.map((ep, idx) => {
                     const startTime = formatTimeDisplay(eq.departs && eq.departs[ep]);
                     const isStarted = Boolean(startTime);
                     if (isStarted) {
-                        return `<div class="h-11 px-2 rounded-lg bg-emerald-600 text-white flex flex-col items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — Départ : ${escapeHtml(startTime)}">
+                        const isCurrent = idx === latestStartedIndex;
+                        const bgClass = isCurrent ? 'bg-orange-500' : 'bg-emerald-600';
+                        const statusLabel = isCurrent ? 'En cours' : 'Réalisée';
+                        return `<div class="h-11 px-2 rounded-lg ${bgClass} text-white flex flex-col items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — ${statusLabel} (${escapeHtml(startTime)})">
                             <span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
                             <span class="text-[10px] font-mono opacity-95">${escapeHtml(startTime)}</span>
                         </div>`;
@@ -782,22 +767,22 @@
                     </div>`;
                 }).join('');
 
-                return `<article class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col gap-2.5">
+                return `<article class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200 flex flex-col gap-2.5">
                     <div class="flex items-start gap-2.5">
-                        <div class="flex-shrink-0 min-w-[3.75rem] px-2.5 py-1.5 rounded-xl bg-raid-navy text-raid-gold border-2 border-raid-gold text-xl sm:text-2xl font-black text-center leading-none shadow-sm">
+                        <div class="flex-shrink-0 min-w-[3.25rem] sm:min-w-[3.75rem] px-2 py-1.5 rounded-xl bg-raid-navy text-raid-gold border-2 border-raid-gold text-lg sm:text-2xl font-black text-center leading-none shadow-sm">
                             #${escapeHtml(eq.numero)}
                         </div>
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-raid-navy">${escapeHtml(eq.categorie)}</span>
-                                <span class="text-xs font-medium text-slate-600 truncate">${escapeHtml(eq.etablissement)}${eq.ville ? ` • ${escapeHtml(eq.ville)}` : ''}</span>
-                            </div>
-                            <div class="flex flex-wrap gap-1">
-                                ${renderStudentBadge(eq.eleve1, eq.sexe1)}
-                                ${renderStudentBadge(eq.eleve2, eq.sexe2)}
-                                ${renderStudentBadge(eq.eleve3, eq.sexe3)}
+                                <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-raid-navy">${escapeHtml(eq.categorie)}</span>
+                                <span class="text-[11px] sm:text-xs font-medium text-slate-600 truncate">${escapeHtml(eq.etablissement)}${eq.ville ? ` • ${escapeHtml(eq.ville)}` : ''}</span>
                             </div>
                         </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1">
+                        ${renderStudentBadge(eq.eleve1, eq.sexe1)}
+                        ${renderStudentBadge(eq.eleve2, eq.sexe2)}
+                        ${renderStudentBadge(eq.eleve3, eq.sexe3)}
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                         ${badgesHtml}
@@ -1328,22 +1313,22 @@
                 else s = 'ok';
             }
 
-            const baseClass = 'px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm border border-white/40 transition active:scale-95 text-[11px] font-bold text-white whitespace-nowrap';
+            const baseClass = 'px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm border border-white/40 transition active:scale-95 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap';
 
             if (s === 'ok') {
                 btn.className = `${baseClass} bg-emerald-500 hover:bg-emerald-400`;
                 btn.title = 'À jour — Cliquer pour synchroniser';
-                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0';
+                dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white flex-shrink-0';
                 if (text) text.textContent = 'À jour';
             } else if (s === 'syncing') {
                 btn.className = `${baseClass} bg-amber-500`;
                 btn.title = 'Synchronisation en cours...';
-                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0 animate-pulse';
-                if (text) text.textContent = 'En cours de synchro';
+                dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white flex-shrink-0 animate-pulse';
+                if (text) text.textContent = 'Synchro...';
             } else {
                 btn.className = `${baseClass} bg-red-500 hover:bg-red-400`;
                 btn.title = 'Données non à jour — Cliquer pour actualiser';
-                dot.className = 'w-2 h-2 rounded-full bg-white flex-shrink-0';
+                dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white flex-shrink-0';
                 if (text) text.textContent = 'Actualiser';
             }
         }
