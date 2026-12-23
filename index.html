@@ -174,7 +174,7 @@
             </div>
 
             <!-- Grille des équipes (Espace Public) -->
-            <div id="public-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <div id="public-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
                 <!-- Injecté dynamiquement par JS -->
             </div>
 
@@ -731,25 +731,25 @@
                         const isCurrent = idx === latestStartedIndex;
                         const bgClass = isCurrent ? 'bg-orange-500' : 'bg-emerald-600';
                         const statusLabel = isCurrent ? 'En cours' : 'Réalisée';
-                        return `<div class="h-11 px-2 rounded-lg ${bgClass} text-white flex flex-col items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — ${statusLabel} (${escapeHtml(startTime)})">
-                            <span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
-                            <span class="text-[10px] font-mono opacity-95">${escapeHtml(startTime)}</span>
+                        return `<div class="h-9 px-1 rounded-md ${bgClass} text-white flex flex-col items-center justify-center leading-none shadow-sm overflow-hidden" title="${escapeHtml(ep)} — ${statusLabel} (${escapeHtml(startTime)})">
+                            <span class="text-[10px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
+                            <span class="text-[9px] font-mono opacity-95 mt-0.5">${escapeHtml(startTime)}</span>
                         </div>`;
                     }
-                    return `<div class="h-11 px-2 rounded-lg bg-red-600 text-white flex items-center justify-center leading-tight shadow-sm overflow-hidden" title="${escapeHtml(ep)} — Non partie">
-                        <span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
+                    return `<div class="h-9 px-1 rounded-md bg-red-600 text-white flex items-center justify-center leading-none shadow-sm overflow-hidden" title="${escapeHtml(ep)} — Non partie">
+                        <span class="text-[10px] font-bold truncate w-full text-center">${escapeHtml(ep)}</span>
                     </div>`;
                 }).join('');
 
-                return `<article class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200 flex flex-col gap-2.5">
-                    <div class="flex items-start gap-2.5">
-                        <div class="flex-shrink-0 min-w-[3.25rem] sm:min-w-[3.75rem] px-2 py-1.5 rounded-xl bg-raid-navy text-raid-gold border-2 border-raid-gold text-lg sm:text-2xl font-black text-center leading-none shadow-sm">
+                return `<article class="bg-white rounded-xl p-2 sm:p-3 shadow-sm border border-slate-200 flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <div class="flex-shrink-0 min-w-[2.6rem] sm:min-w-[3.25rem] px-1.5 py-1 rounded-lg bg-raid-navy text-raid-gold border border-raid-gold text-sm sm:text-xl font-black text-center leading-none shadow-sm">
                             #${escapeHtml(eq.numero)}
                         </div>
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-raid-navy">${escapeHtml(eq.categorie)}</span>
-                                <span class="text-[11px] sm:text-xs font-medium text-slate-600 truncate">${escapeHtml(eq.etablissement)}${eq.ville ? ` • ${escapeHtml(eq.ville)}` : ''}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-raid-navy flex-shrink-0">${escapeHtml(eq.categorie)}</span>
+                                <span class="text-[10px] sm:text-xs font-medium text-slate-600 truncate">${escapeHtml(eq.etablissement)}${eq.ville ? ` • ${escapeHtml(eq.ville)}` : ''}</span>
                             </div>
                         </div>
                     </div>
@@ -758,7 +758,7 @@
                         ${renderStudentBadge(eq.eleve2, eq.sexe2)}
                         ${renderStudentBadge(eq.eleve3, eq.sexe3)}
                     </div>
-                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+                    <div class="grid grid-cols-4 gap-1">
                         ${badgesHtml}
                     </div>
                 </article>`;
