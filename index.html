@@ -1096,93 +1096,34 @@
                             ${renderStudentBadge(eq.eleve3, eq.sexe3)}
                         </div>
                     </div>
-                    <button onclick="openEditTeamModal('${escapeJs(eq.id)}')" class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-raid-navy hover:text-white border border-slate-300 text-raid-navy text-xs font-bold transition shadow-sm">
-                        Modifier
-                    </button>
+                    <div class="flex flex-col gap-1.5 flex-shrink-0">
+                        <button onclick="openEditTeamModal('${escapeJs(eq.id)}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-raid-navy hover:text-white border border-slate-300 text-raid-navy text-xs font-bold transition shadow-sm">
+                            Modifier
+                        </button>
+                        <button onclick="deleteTeamDirect('${escapeJs(eq.id)}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm">
+                            Supprimer
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
 
-        function openEditTeamModal(teamId) {
-            const modal = document.getElementById('team-edit-modal');
-            const title = document.getElementById('team-modal-title');
-            const deleteBtn = document.getElementById('btn-delete-team-modal');
-            const eq = teamId ? state.equipes.find(e => e.id === teamId) : null;
-
-            if (eq) {
-                title.textContent = `Modifier l'équipe #${eq.numero}`;
-                deleteBtn.classList.remove('hidden');
-                document.getElementById('edit-team-id').value = eq.id;
-                document.getElementById('edit-team-numero').value = eq.numero || '';
-                document.getElementById('edit-team-categorie').value = eq.categorie || 'Benjamins';
-                document.getElementById('edit-team-eleve1').value = eq.eleve1 || '';
-                document.getElementById('edit-team-sexe1').value = (eq.sexe1 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
-                document.getElementById('edit-team-eleve2').value = eq.eleve2 || '';
-                document.getElementById('edit-team-sexe2').value = (eq.sexe2 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
-                document.getElementById('edit-team-eleve3').value = eq.eleve3 || '';
-                document.getElementById('edit-team-sexe3').value = (eq.sexe3 || 'G').toUpperCase().startsWith('F') ? 'F' : 'G';
-                document.getElementById('edit-team-etablissement').value = eq.etablissement || '';
-                document.getElementById('edit-team-ville').value = eq.ville || '';
-            } else {
-                title.textContent = 'Ajouter une nouvelle équipe';
-                deleteBtn.classList.add('hidden');
-                document.getElementById('edit-team-id').value = '';
-                document.getElementById('edit-team-numero').value = '';
-                document.getElementById('edit-team-categorie').value = 'Benjamins';
-                document.getElementById('edit-team-eleve1').value = '';
-                document.getElementById('edit-team-sexe1').value = 'G';
-                document.getElementById('edit-team-eleve2').value = '';
-                document.getElementById('edit-team-sexe2').value = 'G';
-                document.getElementById('edit-team-eleve3').value = '';
-                document.getElementById('edit-team-sexe3').value = 'G';
-                document.getElementById('edit-team-etablissement').value = '';
-                document.getElementById('edit-team-ville').value = '';
-            }
-            modal.classList.remove('hidden');
-        }
-
-        function closeEditTeamModal() {
-            document.getElementById('team-edit-modal').classList.add('hidden');
-        }
-
-        function saveTeamFromModal() {
-            const existingId = document.getElementById('edit-team-id').value;
-            const numero = document.getElementById('edit-team-numero').value.trim();
-            if (!numero) {
-                showToast("Le numéro d'équipe est obligatoire", 'error');
-                return;
-            }
-
-            const teamData = {
-                id: existingId || `EQ-${numero}-${Date.now()}`,
-                numero,
-                categorie: document.getElementById('edit-team-categorie').value,
-                eleve1: document.getElementById('edit-team-eleve1').value.trim(),
-                sexe1: document.getElementById('edit-team-sexe1').value,
-                eleve2: document.getElementById('edit-team-eleve2').value.trim(),
-                sexe2: document.getElementById('edit-team-sexe2').value,
-                eleve3: document.getElementById('edit-team-eleve3').value.trim(),
-                sexe3: document.getElementById('edit-team-sexe3').value,
-                etablissement: document.getElementById('edit-team-etablissement').value.trim(),
-                ville: document.getElementById('edit-team-ville').value.trim(),
-                departs: {}
-            };
-
-            if (existingId) {
-                const idx = state.equipes.findIndex(e => e.id === existingId);
-                if (idx !== -1) {
-                    teamData.departs = state.equipes[idx].departs || {};
-                    state.equipes[idx] = teamData;
-                }
-                showToast(`Équipe #${numero} mise à jour`, 'success');
-            } else {
-                state.equipes.push(teamData);
-                showToast(`Équipe #${numero} ajoutée`, 'success');
-            }
-
+        function deleteTeamDirect(teamId) {
+            if (!teamId) return;
+            const eq = state.equipes.find(e => e.id === teamId);
+            if (!eq) return;
+            state.equipes = state.equipes.filter(e => e.id !== teamId);
             saveLocalData();
             renderAll();
-            closeEditTeamModal();
+            showToast(`Équipe #${eq.numero} supprimée`, 'info', () => {
+                state.equipes.push(eq);
+                saveLocalData();
+                renderAll();
+                sendActionToServer({
+                    action: 'importEquipes',
+                    equipes: state.equipes
+                });
+            });
 
             sendActionToServer({
                 action: 'importEquipes',
